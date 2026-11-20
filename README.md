@@ -8,9 +8,9 @@ ventas, compras, inventario, cobros, comprobantes electrónicos y resultados, de
 **Estado actual: Fase 0, planificación.** Todavía no hay código de aplicación. Este directorio tiene
 los entregables de planificación y un esquema de base de datos borrador ya validado contra PostgreSQL.
 
-> Nota de ubicación: el proyecto vive temporalmente en `minegocio-ai/` dentro del repositorio
-> `hanna-mia`, que contiene un sitio web ajeno a este producto. Mudarlo a un repositorio propio es una
-> de las preguntas bloqueantes (ver [`docs/PHASE0_REPORT.md`](docs/PHASE0_REPORT.md)).
+> Historia del repositorio: la Fase 0 se escribió en `hanna-mia/minegocio-ai/` y se trasladó aquí
+> con su historial (`git subtree split`) el 2026-11-20. Pregunta Q1 del
+> [informe de Fase 0](docs/PHASE0_REPORT.md) resuelta.
 
 ## Mapa de documentos
 

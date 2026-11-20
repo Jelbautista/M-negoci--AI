@@ -66,7 +66,7 @@ No hay pruebas de aplicación porque todavía no hay código de aplicación (Fas
 
 | ID | Pregunta | Bloquea | Recomendación |
 |---|---|---|---|
-| **Q1** | ¿Se crea un **repositorio propio** para MiNegocio AI? Hoy vive en `hanna-mia/minegocio-ai/` junto a un sitio ajeno | Fase 1 (monorepo y CI) | Sí: repositorio nuevo `minegocio-ai`; mover `minegocio-ai/` conservando el historial |
+| ~~**Q1**~~ ✔ | ~~¿Se crea un **repositorio propio** para MiNegocio AI?~~ **Resuelta (2026-11-20)**: repositorio `M-negoci--AI` | Fase 1 (monorepo y CI) | Sí: repositorio nuevo `minegocio-ai`; mover `minegocio-ai/` conservando el historial |
 | **Q2** | Equipo, dedicación y fecha objetivo del piloto | Calibración del roadmap | Confirmar 2–3 personas; recalibrar al cerrar la Fase 1 |
 | **Q3** | **Proveedor de facturación** (PSE/OSE): ¿hay preferencia o contrato? ¿Quién gestiona la cotización? ¿Cuál es la entidad legal de MiNegocio? | Fase 4 | Cotizar 2–3 proveedores con los criterios del plan SUNAT §3 durante las Fases 1–2 |
 | **Q4** | Canal y proveedor de **códigos de verificación** (SMS o WhatsApp) y presupuesto por código | Fase 1 (F1-07; se avanza con un proveedor *fake*) | WhatsApp como canal principal y SMS como respaldo, sujeto a costo |
@@ -97,7 +97,7 @@ servir como **piloto temprano** del rubro "Panadería" si se desea. Es una suger
 
 ## 7. Siguiente fase recomendada
 
-**Fase 1 — Fundamentos**, tras: (a) revisar este informe, (b) responder Q1 (repositorio) y
+**Fase 1 — Fundamentos**, tras: (a) revisar este informe, (b) ~~responder Q1 (repositorio)~~ resuelta y
 (c) preparar un entorno con Flutter SDK y Docker. Q2–Q8 pueden resolverse en paralelo durante la
 Fase 1 sin bloquearla, salvo Q4 para pasar del OTP *fake* a uno real.
 

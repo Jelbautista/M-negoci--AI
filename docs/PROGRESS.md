@@ -5,6 +5,18 @@ problemas encontrados. Nunca se registra un resultado que no se haya ejecutado.
 
 ---
 
+## 2026-11-20 — Traslado al repositorio propio (Q1 resuelta)
+
+- Se creó el repositorio `M-negoci--AI`. El contenido de `hanna-mia/minegocio-ai/` se trasladó con
+  `git subtree split --prefix=minegocio-ai`, conservando el historial; la carpeta pasa a ser la raíz.
+- Se actualizaron la nota de ubicación del README, la pregunta Q1 del informe y esta bitácora.
+- Verificación tras el traslado (rutas relativas a la nueva raíz):
+  `tools/check_docs.sh` → 14/14 obligatorios, 125 enlaces internos válidos ·
+  `tools/check_schema.sh` → 29 tablas, 41/41 aserciones PASS ·
+  `tools/check_diagrams.sh` → 15/15 diagramas renderizados.
+
+---
+
 ## 2026-11-19 — Fase 0: planificación integral
 
 ### Trabajo completado
