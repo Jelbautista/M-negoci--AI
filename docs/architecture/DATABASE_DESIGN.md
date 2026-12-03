@@ -5,8 +5,12 @@ Versión 0.1 · Fase 0
 - **Fuente ejecutable**: [`db/phase0/schema_draft.sql`](../../db/phase0/schema_draft.sql) (PostgreSQL 16+).
 - **Pruebas**: [`db/phase0/schema_checks.sql`](../../db/phase0/schema_checks.sql), con 41 aserciones
   ejecutadas con `tools/check_schema.sh`. Resultado en [PROGRESS.md](../PROGRESS.md).
-- En Fase 1 este borrador se traduce a modelos SQLAlchemy 2 y migraciones Alembic. El SQL borrador
-  se conserva como especificación y las mismas aserciones se portan a pytest.
+- En Fase 1 este borrador se traduce a modelos SQLAlchemy 2 y migraciones Alembic con DDL explícita
+  ([ADR-009](../decisions/ADR-009.md)). El SQL borrador se conserva como especificación y las
+  aserciones se portan a pytest a medida que se migran las tablas.
+- **Migrado hasta ahora** (`services/api/migrations/versions/0001_identidad_negocios.py`): `users`,
+  `roles`, `businesses`, `establishments`, `memberships`, `devices` y `audit_logs`, con RLS en las
+  tablas de negocio y permisos del rol de aplicación sin `DELETE`.
 
 ## 1. Principios
 
@@ -70,7 +74,7 @@ Las 22 tablas mínimas que pide el prompt maestro, más 7 de soporte: `categorie
 | `businesses` | Negocio (tenant) | RUC con formato y único entre negocios no cerrados; régimen tributario; `allow_negative_stock` | Nunca físico; `status='closed'` |
 | `establishments` | Local / punto de venta | Un solo `is_main` por negocio; código de anexo SUNAT (validar) | Archivado |
 | `memberships` | Usuario ↔ negocio ↔ rol | `UNIQUE (business_id, user_id)`; ámbito opcional por local; `pin_hash` | `status='revoked'` |
-| `devices` | Celular registrado | `device_code` 1–999 único por negocio (prefijo de numeración local); `status` | `revoked` |
+| `devices` | Celular registrado | `device_code` 1–999 único por negocio (prefijo de numeración local); `status` coherente con `revoked_at` (escenario E9) | `revoked` |
 | `categories` | Agrupación de productos | Nombre único por negocio (parcial); jerarquía con FK compuesta | Archivado |
 | `products` | Producto comercial | Unidad y afectación IGV (catálogos SUNAT, validar); `is_favorite` | Archivado |
 | `product_variants` | Presentación vendible (talla, sabor, tamaño) | ≥ 1 por producto, una `is_default`; código de barras y SKU únicos por negocio (parciales) | Archivado |

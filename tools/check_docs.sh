@@ -35,7 +35,8 @@ for rel in required:
 link_re = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)")
 mermaid_types = ("C4Context", "C4Container", "C4Component", "flowchart", "sequenceDiagram",
                  "erDiagram", "stateDiagram-v2", "gantt")
-md_files = sorted(root.rglob("*.md"))
+EXCLUDED_DIRS = {".git", ".venv", "node_modules", ".dart_tool", "build", ".pytest_cache", ".mypy_cache"}
+md_files = sorted(p for p in root.rglob("*.md") if not EXCLUDED_DIRS.intersection(p.relative_to(root).parts))
 links = 0
 diagrams = 0
 for md in md_files:

@@ -5,6 +5,62 @@ problemas encontrados. Nunca se registra un resultado que no se haya ejecutado.
 
 ---
 
+## 2026-12-03 — Fase 1, incremento 1: monorepo, CI, núcleo del backend y primera migración
+
+Rama `fase-1/fundamentos`. Backlog: F1-01 a F1-05 (y avance parcial de F1-06 y F1-13).
+
+### Trabajo completado
+
+- **Monorepo** (F1-01): `services/api`, `apps/mobile` (pendiente), `infra`, `Makefile`,
+  `.editorconfig`, `.gitignore` y plantilla de PR con la definición de "Hecho".
+- **Docker Compose** (F1-02): `postgres` (con rol de aplicación sin privilegios), `migrate` y `api`.
+  MinIO y Mailpit se incorporarán cuando un módulo los use.
+- **CI** (F1-03): jobs `api` (ruff, formato, mypy estricto, import-linter, pytest con PostgreSQL 16),
+  `schema-draft` (aserciones de Fase 0) y `docs` (documentos y diagramas).
+- **Núcleo del backend** (F1-04): configuración por entorno con salvaguardas de facturación; errores
+  RFC 9457 con `code` estable; logs JSON que enmascaran celulares, documentos y tokens; `X-Request-Id`;
+  uuid7 (RFC 9562); `Money` según ADR-003; `tenant_transaction` con `SET LOCAL app.business_id`;
+  salud `/v1/health` y `/v1/health/ready`; OpenAPI en `/v1/openapi.json`.
+- **Migración 0001** (F1-05): `users`, `roles` (con los 4 roles del sistema), `businesses`,
+  `establishments`, `memberships`, `devices` y `audit_logs`, con RLS, triggers y permisos del rol de
+  aplicación sin `DELETE`. Decisiones registradas en [ADR-009](decisions/ADR-009.md).
+- `devices.revoked_at` añadido (escenario E9 de sincronización), también en el borrador de Fase 0.
+
+### Evidencia
+
+| Verificación | Resultado real |
+|---|---|
+| `uv run pytest` con PostgreSQL 16.15 (Python 3.13) | **56 passed**, 0 omitidas |
+| Mismo job con Python 3.12 y `uv sync --frozen` (como la CI) | **56 passed**; ruff, formato y mypy estricto sin errores; import-linter 3/3 contratos |
+| Prueba negativa de import-linter (import de `sqlalchemy` en `app/core/money.py`) | Contrato **BROKEN** como se esperaba; archivo restaurado |
+| `actionlint` sobre `.github/workflows/ci.yml` | Sin errores |
+| `docker compose -f infra/docker-compose.yml config` | Válido |
+| `tools/check_schema.sh` tras añadir `revoked_at` | 29 tablas, 41/41 aserciones |
+
+Las pruebas cubren: propiedades de dinero (valor + impuesto = total, 2 decimales, cabecera = Σ líneas,
+diferencia con el impuesto teórico ≤ S/ 0,005); uuid7 (versión, orden, unicidad); salvaguardas de
+entorno; enmascaramiento en logs; contrato de errores (dominio, validación, 404, 500 sin filtrar
+detalles); migración reversible y sin deriva entre modelos y base; restricciones portadas de la
+Fase 0 (E.164, RUC, local principal único, FK compuesta entre negocios, membresía única, dispositivos,
+auditoría append-only); RLS con el rol real (sin contexto no ve nada, no ve ni escribe otro negocio,
+el contexto no se filtra a la transacción siguiente, no puede borrar); `tenant_transaction`; y
+`/v1/health/ready` con la base disponible (200) y caída (503).
+
+### No verificado en este entorno (pendiente)
+
+- **Construcción de la imagen Docker y `make up`**: el entorno de trabajo no tiene demonio Docker.
+- **Primera ejecución de la CI en GitHub**: se verá al subir la rama.
+- `tools/check_diagrams.sh` en la CI descarga Chromium con mermaid-cli; aquí se probó con el Chromium local.
+
+### Problemas encontrados
+
+1. `hatchling` exige el `README.md` declarado en `pyproject.toml`: se creó `services/api/README.md`.
+2. import-linter requiere `include_external_packages = true` para prohibir paquetes externos.
+3. La primera prueba negativa del contrato no era válida (el `import` quedó dentro del docstring);
+   se repitió correctamente.
+
+---
+
 ## 2026-11-20 — Traslado al repositorio propio (Q1 resuelta)
 
 - Se creó el repositorio `M-negoci--AI`. El contenido de `hanna-mia/minegocio-ai/` se trasladó con

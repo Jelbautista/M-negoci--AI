@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.import_linter_cache/
+*.egg-info/
+.hypothesis/
+
+# Entorno y secretos (nunca se versionan)
+.env
+.env.*
+!.env.example
+
+# Flutter / Dart (Fase 1, incremento 2)
+apps/mobile/.dart_tool/
+apps/mobile/build/
+
+# Sistema
+.DS_Store
+Thumbs.db

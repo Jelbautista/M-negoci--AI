@@ -139,11 +139,13 @@ CREATE TABLE devices (
   platform      text NOT NULL DEFAULT 'android' CHECK (platform IN ('android', 'ios', 'web')),
   app_version   text,
   status        text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'revoked')),
+  revoked_at    timestamptz,  -- E9 de SYNC_STRATEGY: se aceptan solo operaciones previas
   last_seen_at  timestamptz,
   last_pull_seq bigint NOT NULL DEFAULT 0,
   created_at    timestamptz NOT NULL DEFAULT now(),
   UNIQUE (business_id, id),
-  UNIQUE (business_id, device_code)
+  UNIQUE (business_id, device_code),
+  CHECK ((status = 'revoked') = (revoked_at IS NOT NULL))
 );
 
 -- =============================================================================

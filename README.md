@@ -5,8 +5,9 @@
 Plataforma de gestión comercial *offline-first* para microempresas y pequeños negocios del Perú:
 ventas, compras, inventario, cobros, comprobantes electrónicos y resultados, desde un celular Android.
 
-**Estado actual: Fase 0, planificación.** Todavía no hay código de aplicación. Este directorio tiene
-los entregables de planificación y un esquema de base de datos borrador ya validado contra PostgreSQL.
+**Estado actual: Fase 1 (Fundamentos), incremento 1 completado.** Hay backend base (FastAPI) con
+migraciones, pruebas y CI. La app Flutter empieza en el incremento 2. Avance detallado en
+[docs/PROGRESS.md](docs/PROGRESS.md).
 
 > Historia del repositorio: la Fase 0 se escribió en `hanna-mia/minegocio-ai/` y se trasladó aquí
 > con su historial (`git subtree split`) el 2026-11-20. Pregunta Q1 del
@@ -43,28 +44,37 @@ los entregables de planificación y un esquema de base de datos borrador ya vali
 | Backend | Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2 | [ADR-001](docs/decisions/ADR-001.md) |
 | Base de datos | PostgreSQL 16+ con Row Level Security | [ADR-005](docs/decisions/ADR-005.md) |
 | Tareas asíncronas | Cola sobre PostgreSQL (sin Redis al inicio) | [ADR-007](docs/decisions/ADR-007.md) |
+| Migraciones | DDL explícita + modelos espejo con prueba de deriva; driver psycopg 3 | [ADR-009](docs/decisions/ADR-009.md) |
 | Sincronización | Bitácora de operaciones de dominio idempotentes | [ADR-002](docs/decisions/ADR-002.md) |
 | Facturación | Interfaz `BillingProvider`; PSE/OSE como primer proveedor | [ADR-004](docs/decisions/ADR-004.md) |
 | Dinero | Decimal exacto; nunca coma flotante | [ADR-003](docs/decisions/ADR-003.md) |
 | IA | Capa opcional con confirmación humana obligatoria | [ADR-006](docs/decisions/ADR-006.md) |
 
-## Verificación disponible hoy
+## Cómo trabajar
 
 ```bash
-# Requiere PostgreSQL 16+ local (o PGHOST/PGUSER de un servidor de pruebas)
-tools/check_schema.sh   # carga db/phase0/schema_draft.sql y ejecuta 41 aserciones
-tools/check_docs.sh     # verifica documentos obligatorios y enlaces internos
-tools/check_diagrams.sh # renderiza los 15 diagramas Mermaid (Node 18+ y Chromium)
+make setup            # dependencias de la API (uv)
+make up               # postgres + migraciones + API en http://localhost:8000 (Docker)
+make lint             # ruff, mypy estricto, límites de arquitectura (import-linter)
+make test             # pytest; las pruebas de BD usan TEST_DATABASE_URL (PostgreSQL 16+)
+make check-docs       # documentos obligatorios y enlaces internos
+make check-schema     # esquema borrador de Fase 0 (41 aserciones)
+make check-diagrams   # renderiza los diagramas Mermaid (Node 18+ y Chromium)
 ```
 
-## Estructura prevista (Fase 1)
+La CI (`.github/workflows/ci.yml`) ejecuta lo mismo en cada push a `main` y en cada pull request.
+
+## Estructura
 
 ```
-minegocio-ai/
-  apps/mobile/            Flutter (feature-first)
-  services/api/           FastAPI (monolito modular)
-  db/phase0/              esquema borrador y pruebas (se migrará a Alembic)
-  docs/                   documentación viva
-  infra/                  docker-compose, CI/CD
-  tools/                  scripts de verificación
+apps/mobile/            Flutter (feature-first) — incremento 2 de la Fase 1
+services/api/           FastAPI, monolito modular (ver services/api/README.md)
+  app/core/             config, errores RFC 9457, logs sin datos personales, BD + RLS, uuid7, dinero
+  app/modules/          un paquete por dominio (identity, businesses, audit, …)
+  migrations/           Alembic con DDL explícita (ADR-009)
+  tests/                unitarias, propiedades (Hypothesis) y contra PostgreSQL real
+db/phase0/              esquema borrador completo (especificación) y sus aserciones
+infra/                  docker-compose de desarrollo e inicialización de PostgreSQL
+docs/                   documentación viva
+tools/                  scripts de verificación
 ```

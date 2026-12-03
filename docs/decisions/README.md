@@ -13,3 +13,4 @@ revisión del responsable del producto), *Aceptada*, *Reemplazada por ADR-NNN*.
 | [ADR-006](ADR-006.md) | IA como capa opcional de propuestas con confirmación humana | Propuesta | 2026-11-19 |
 | [ADR-007](ADR-007.md) | Cola de tareas sobre PostgreSQL (sin *broker* al inicio) | Propuesta | 2026-11-19 |
 | [ADR-008](ADR-008.md) | Ventas como hechos append-only y stock negativo permitido | Propuesta | 2026-11-19 |
+| [ADR-009](ADR-009.md) | Migraciones con DDL explícita, modelos espejo y un solo driver (psycopg 3) | Propuesta | 2026-12-03 |
