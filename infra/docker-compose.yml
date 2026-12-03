@@ -1,0 +1,52 @@
+# Entorno de desarrollo local. Uso:  make up   (o: docker compose -f infra/docker-compose.yml up --build)
+# Las contraseñas de este archivo son SOLO de desarrollo.
+name: minegocio
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: minegocio
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d minegocio"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: ../services/api
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      MINEGOCIO_MIGRATIONS_DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/minegocio
+      MINEGOCIO_APP_DB_ROLE: minegocio_app
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build: ../services/api
+    environment:
+      MINEGOCIO_DEPLOY_ENV: local
+      MINEGOCIO_BILLING_PROVIDER: fake
+      MINEGOCIO_LOG_JSON: "false"
+      MINEGOCIO_DATABASE_URL: postgresql+psycopg://minegocio_app:minegocio_app@postgres:5432/minegocio
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/v1/health/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

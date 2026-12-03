@@ -28,8 +28,8 @@ lo cosmético) y **valor para la primera venta**.
 | P0-06 | Modelo de amenazas | M | ✔ Hecho |
 | P0-07 | Flujo de primera venta (UX) | M | ✔ Hecho |
 | P0-08 | Backlog, plan de pruebas y roadmap | M | ✔ Hecho |
-| P0-09 | **Revisión de entregables con el responsable del producto** | M | ⏳ Pendiente (bloquea Fase 1) |
-| P0-10 | Respuesta a las preguntas bloqueantes ([PHASE0_REPORT](../PHASE0_REPORT.md) §5) | M | ⏳ Pendiente |
+| P0-09 | **Revisión de entregables con el responsable del producto** | M | ⏳ Pendiente (la Fase 1 se inició por indicación del responsable el 2026-12-03) |
+| P0-10 | Respuesta a las preguntas bloqueantes ([PHASE0_REPORT](../PHASE0_REPORT.md) §5) | M | ◐ Q1 resuelta (repositorio propio); Q2–Q8 pendientes |
 | P0-11 | Validación tributaria con contador o asesor (lista en el plan SUNAT §9) | M | ⏳ Pendiente (bloquea Fase 4, no Fase 1) |
 | P0-12 | Entrevistas de descubrimiento con 8–10 comerciantes (validar supuestos S1–S4) | S | ⏳ Pendiente |
 
@@ -52,6 +52,13 @@ lo cosmético) y **valor para la primera venta**.
 | F1-13 | Auditoría transversal (`audit_logs`) con helper de servicio | M | S | F1-05 | — |
 | F1-14 | Medición de rendimiento en dispositivo de referencia (arranque, tamaño de APK) en CI | S | M | F1-10 | RNF-02, RNF-04 |
 | F1-15 | Panel de observabilidad mínimo (errores, latencia API) | S | S | F1-04 | RNF-13 |
+
+**Estado al 2026-12-03 (incremento 1)**: F1-01 ✔ · F1-02 ◐ (compose validado con `docker compose config`;
+imagen no construida: sin demonio Docker en el entorno de trabajo) · F1-03 ◐ (workflow validado con
+actionlint y reproducido localmente; primera ejecución en GitHub pendiente) · F1-04 ✔ · F1-05 ✔ ·
+F1-06 ◐ (`tenant_transaction` + pruebas de RLS con el rol real; falta la prueba por endpoint cuando
+existan endpoints de negocio) · F1-13 ◐ (tabla y modelo de auditoría; falta el helper de servicio).
+Leyenda: ✔ hecho con evidencia · ◐ parcial · resto pendiente.
 
 **Criterio de salida de Fase 1**: un usuario se registra con OTP *fake*, crea un negocio sin
 conexión, este se sincroniza y otro negocio no puede verlo (prueba automática), con CI en verde.
