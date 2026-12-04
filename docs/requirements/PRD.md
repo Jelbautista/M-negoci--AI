@@ -118,7 +118,7 @@ Cada requisito tiene historias y criterios de aceptación en [USER_STORIES.md](U
 | RNF-07 | Durabilidad | Ventas confirmadas por el servidor | RPO ≤ 5 min, RTO ≤ 4 h; restauraciones probadas cada mes |
 | RNF-08 | Offline | Uso continuo sin conexión | Ventas sin límite de tiempo; la sesión exige revalidación en línea a los 30 días (configurable) |
 | RNF-09 | Seguridad | Aislamiento entre negocios | 0 accesos cruzados en pruebas automáticas (FK compuestas + RLS + autorización) |
-| RNF-10 | Seguridad | Datos en el dispositivo | Base local cifrada (SQLCipher) con clave en Android Keystore |
+| RNF-10 | Seguridad | Datos en el dispositivo | Base local cifrada (SQLite3MultipleCiphers, ADR-010) con clave en Android Keystore |
 | RNF-11 | Accesibilidad | Textos y controles | Escala de fuente al 200 % sin cortes; objetivos táctiles ≥ 48 dp; contraste WCAG 2.2 AA; compatible con TalkBack |
 | RNF-12 | Idioma | Español claro del Perú | Sin jerga contable en pantallas operativas (glosario en [FIRST_SALE_FLOW](../ux/FIRST_SALE_FLOW.md)) |
 | RNF-13 | Observabilidad | Errores de la app y de la API | 100 % de errores no controlados reportados con contexto sin datos personales |

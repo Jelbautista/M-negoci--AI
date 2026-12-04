@@ -125,7 +125,7 @@ apps/mobile/lib/
   y la UI se refresca sola.
 - **Riverpod**: estado inmutable, *providers* con alcance por negocio activo (al cambiar de negocio
   se destruye todo el árbol de estado, lo que evita filtraciones de datos entre negocios).
-- **Cifrado**: SQLCipher; clave aleatoria de 256 bits guardada con Android Keystore
+- **Cifrado**: SQLite3MultipleCiphers (ADR-010); clave aleatoria de 256 bits guardada con Android Keystore
   (`flutter_secure_storage`).
 - **Reglas de dinero compartidas**: el cálculo de líneas e impuestos se implementa en Dart y en
   Python con **los mismos vectores de prueba** (`docs/architecture/money_vectors.json`, Fase 2) para

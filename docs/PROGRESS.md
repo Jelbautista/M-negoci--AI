@@ -5,6 +5,71 @@ problemas encontrados. Nunca se registra un resultado que no se haya ejecutado.
 
 ---
 
+## 2026-12-04 — Fase 1, incremento 2: autenticación, permisos, negocios y app Flutter
+
+Rama `fase-1/incremento-2` (parte de `fase-1/fundamentos`, PR #1 aún sin merge). Backlog: F1-06 a
+F1-13. Decisiones en [ADR-010](decisions/ADR-010.md).
+
+### Trabajo completado
+
+- **Migración 0002**: códigos de verificación y tokens de refresco (solo hashes), invitaciones con
+  RLS, y dos funciones `SECURITY DEFINER` acotadas (membresías de un usuario, invitación por código).
+- **Autenticación** (F1-07): código por WhatsApp/SMS con proveedor falso en `local`/`test`, intentos
+  y límites persistidos, JWT de 15 min, refresh rotativo con detección de reutilización y cierre de
+  sesión.
+- **Autorización** (F1-08): cada endpoint declara `public`, `authenticated` o `requires(permiso)`;
+  `requires` verifica membresía, negocio y dispositivo en cada petición.
+- **Negocios y miembros** (F1-09): creación idempotente (local principal, membresía de dueño y
+  dispositivo), cambio de negocio, invitaciones por código, revocación de miembros y dispositivos,
+  protección del último dueño, PIN (scrypt) y auditoría de cada operación (F1-13).
+- **App Flutter** (F1-10 a F1-12): proyecto *feature-first* con Riverpod; primer uso completo
+  (celular → código → nombre → rubro → PIN → inicio); arranque y desbloqueo sin conexión con PIN
+  local; espera creciente tras 5 PIN fallidos; base local **cifrada** (SQLite3MultipleCiphers) con
+  cola `outbox` atómica y recuperación de envíos interrumpidos.
+- **CI**: jobs nuevos para la app (formato, análisis, pruebas), contrato app ⇄ API real y
+  compilación del APK de depuración.
+
+### Evidencia
+
+| Verificación | Resultado real |
+|---|---|
+| API: `make lint` | ruff y formato sin errores; mypy estricto sin problemas (31 archivos); import-linter 4/4 contratos |
+| API: `pytest` con PostgreSQL 16.15 | **94 passed** |
+| Pruebas de mutación manuales (desactivar la verificación de dispositivo revocado y la del último dueño) | Las 2 pruebas correspondientes **fallaron**, como debían; código restaurado |
+| App: `dart format` + `flutter analyze` (strict-casts, strict-raw-types) | Sin cambios ni problemas |
+| App: `flutter test` (Flutter 3.50.1) | **26 passed**, 2 omitidas (las de integración, sin API) |
+| Cifrado local con la biblioteca nativa real | El archivo no contiene texto en claro; no abre sin la clave ni con una equivocada |
+| `tools/e2e_api_contract.sh`: el cliente HTTP de la app contra la API real + PostgreSQL | **2 passed**: primer uso completo (incluida la renovación automática del token vencido) y unión de una vendedora por invitación |
+| `actionlint` del workflow con los 3 jobs nuevos | Sin errores |
+| `tools/check_docs.sh` / `check_schema.sh` / `check_diagrams.sh` | 14/14 obligatorios, 134 enlaces / 41/41 aserciones / 15/15 diagramas |
+
+### No verificado en este entorno
+
+- **Compilar el APK y ejecutar la app en un Android real o en un emulador**: no hay SDK de Android
+  aquí. Lo cubre el job `android` de la CI, que correrá en el próximo PR. El cifrado se probó con la
+  misma biblioteca para Linux, no en Android.
+- Envío real de códigos por SMS o WhatsApp: proveedor pendiente (Q4).
+
+### Problemas encontrados y corregidos
+
+1. FastAPI 0.165 guarda los routers incluidos como `_IncludedRouter`: la prueba de autorización
+   recorre `original_router` para ver todas las rutas.
+2. Los servicios importan `AppError` (que depende de FastAPI): el contrato de import-linter se
+   limitó a importaciones directas.
+3. `sqlite3_flutter_libs` y `sqlcipher_flutter_libs` están en fin de vida: el cifrado se configura con
+   los *hooks* de `package:sqlite3` 3.x (ADR-010).
+4. En Flutter 3.50, Material es el paquete `material_ui`.
+5. `TextTheme.apply(fontSizeFactor)` falla con el tema base sin tamaños: se quitó; el tamaño sigue la
+   configuración de accesibilidad del sistema.
+6. `ListView` no construía los campos fuera de pantalla (el campo del nombre del negocio): los pasos
+   usan `SingleChildScrollView`, que además deja todo el formulario al alcance de TalkBack.
+7. Los *streams* de Drift cuelgan las pruebas de widgets (reloj simulado): en esas pruebas se
+   reemplaza el contador de pendientes, que se prueba con la base real en `outbox_test.dart`.
+8. La plantilla de Android no tenía permiso de internet en release: se añadió, junto con
+   `allowBackup="false"` y HTTP sin cifrar solo en la build de depuración.
+
+---
+
 ## 2026-12-03 — Fase 1, incremento 1: monorepo, CI, núcleo del backend y primera migración
 
 Rama `fase-1/fundamentos`. Backlog: F1-01 a F1-05 (y avance parcial de F1-06 y F1-13).

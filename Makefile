@@ -2,7 +2,7 @@
 API := services/api
 TEST_DATABASE_URL ?= postgresql+psycopg://postgres:postgres@localhost:5432/postgres
 
-.PHONY: setup lint test check-docs check-schema check-diagrams check up down
+.PHONY: setup lint test check-docs check-schema check-diagrams check up down mobile-test e2e
 
 setup:            ## Instala dependencias de la API
 	cd $(API) && uv sync
@@ -23,6 +23,12 @@ check-diagrams:   ## Renderiza los diagramas Mermaid (Node + Chromium)
 	tools/check_diagrams.sh
 
 check: lint test check-docs check-schema   ## Lo mismo que la CI, salvo diagramas
+
+mobile-test:      ## Análisis y pruebas de la app Flutter
+	cd apps/mobile && flutter pub get && flutter analyze && flutter test
+
+e2e:              ## Contrato app <-> API real (levanta la API con una base temporal)
+	TEST_DATABASE_URL=$(TEST_DATABASE_URL) tools/e2e_api_contract.sh
 
 up:               ## Levanta postgres + migraciones + API en http://localhost:8000
 	docker compose -f infra/docker-compose.yml up --build
