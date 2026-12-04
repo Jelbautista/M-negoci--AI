@@ -43,10 +43,10 @@ enviadas a la IA (inyección de instrucciones).
 | TH-02 | S | Robo de *refresh token* | A5 | Rotación con detección de reutilización (revoca la familia); token ligado a `device_id`; almacenamiento en Keystore | Prueba de reutilización |
 | TH-03 | S/E | Acceso entre negocios por manipulación de ids (IDOR) | A1, A4 | `business_id` tomado del token, nunca del cliente; autorización por recurso; FK compuestas; RLS `FORCE` | **T01, T02, T36–T40** ✔ + pruebas de autorización por endpoint (Fase 1) |
 | TH-04 | T | Alteración de ventas pasadas para ocultar dinero | A1 | Ventas, líneas y cobros inmutables; anulación con motivo y PIN; auditoría append-only; reporte de anulaciones por usuario | **T11–T20, T35** ✔ |
-| TH-05 | T | Modificación de la base local en un celular *rooteado* | A1 | SQLCipher; el servidor revalida cada operación (totales, permisos, PIN); detección de *root* como señal de riesgo (no bloqueo); integridad de la app con Play Integrity (evaluar) | Pruebas de operaciones adulteradas rechazadas |
+| TH-05 | T | Modificación de la base local en un celular *rooteado* | A1 | Base cifrada (sqlite3mc); el servidor revalida cada operación (totales, permisos, PIN); detección de *root* como señal de riesgo (no bloqueo); integridad de la app con Play Integrity (evaluar) | Pruebas de operaciones adulteradas rechazadas |
 | TH-06 | T/R | Repetición o reordenamiento malicioso de operaciones de sincronización | A1 | `op_id` único, `payload_hash`, `device_seq`, TLS | **T21–T24** ✔ + batería de caos |
 | TH-07 | R | "Yo no anulé esa venta" | A1 | Auditoría con actor, dispositivo, autorizante, motivo y hora del servidor; evidencia inmutable | T35 ✔ |
-| TH-08 | I | Celular perdido con datos del negocio | A3, A4, A6 | SQLCipher con clave en Keystore; PIN o biometría para abrir; revocación remota que borra los datos locales al recibir la orden; cierre de sesión por inactividad configurable | Prueba de revocación |
+| TH-08 | I | Celular perdido con datos del negocio | A3, A4, A6 | Base cifrada (sqlite3mc) con clave en Keystore; `allowBackup=false`; PIN o biometría para abrir; revocación remota que borra los datos locales al recibir la orden; cierre de sesión por inactividad configurable | Prueba de revocación |
 | TH-09 | I | Fuga de datos personales en logs, errores o analítica | A3, A4 | Logs estructurados con lista blanca de campos; enmascaramiento de celular y documento; analítica sin datos personales; revisión en CI (búsqueda de patrones de DNI y celular en logs de prueba) | Prueba de logs |
 | TH-10 | I | Soporte accede a datos del negocio sin necesidad | A1, A4, A6 | *Grants* con consentimiento, alcance y vencimiento; doble factor; visibilidad para el dueño; mínimo privilegio | Pruebas de autorización del módulo O |
 | TH-11 | I | Enlace del PDF del comprobante adivinable | A2, A4 | Token aleatorio de 128 bits con vencimiento; sin ids secuenciales | Prueba |
@@ -81,7 +81,7 @@ enviadas a la IA (inyección de instrucciones).
    escaneo de secretos en CI (gitleaks o equivalente).
 4. TLS 1.2+ y HSTS; *certificate pinning* en la app: **evaluar** frente al riesgo de dejar sin
    servicio a apps viejas cuando rote el certificado.
-5. Cifrado en reposo: disco de BD y objetos (proveedor), SQLCipher en el celular y cifrado de sobre
+5. Cifrado en reposo: disco de BD y objetos (proveedor), SQLite3MultipleCiphers en el celular (ADR-010) y cifrado de sobre
    (KMS) para credenciales de terceros.
 6. Validación de entradas con Pydantic estricto; tamaños máximos de cuerpo y de lote.
 7. Límites de tasa por usuario, dispositivo, IP y endpoint sensible.

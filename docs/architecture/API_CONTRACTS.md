@@ -18,27 +18,40 @@ FastAPI, verificado en CI contra este documento mediante pruebas de contrato.
 | Límites | Por usuario, dispositivo e IP; `429` con `Retry-After` |
 | Trazabilidad | `X-Request-Id` en cada respuesta; la app envía `X-App-Version` y `X-Device-Id` |
 
-## 2. Identidad (A)
+## 2. Identidad (A) — implementado en Fase 1 (incremento 2)
 
-| Método | Ruta | Descripción | Auth |
+Estado real verificado por pruebas (`services/api/tests/test_auth_api.py`). Acceso: **P** pública,
+**A** autenticado, **M** miembro activo del negocio del token, o el permiso indicado.
+
+| Método | Ruta | Acceso | Cuerpo → respuesta |
 |---|---|---|---|
-| POST | `/auth/otp` | Solicita código `{phone_e164, channel: "sms"\|"whatsapp"}` | Pública, con límite estricto |
-| POST | `/auth/verify` | `{phone_e164, code, device: {id, name, platform, app_version}}` → tokens | Pública |
-| POST | `/auth/refresh` | Rota el *refresh token* (detecta reutilización → revoca la familia) | Refresh |
-| POST | `/auth/logout` | Revoca el dispositivo actual | Bearer |
-| GET | `/me` | Usuario, membresías y permisos efectivos | Bearer |
-| POST | `/auth/switch-business` | `{business_id}` → nuevo token con ese negocio activo | Bearer |
+| POST | `/auth/otp` | P | `{phone_e164, channel: "whatsapp"\|"sms"}` → `202 {expires_in_seconds}`. Límites: 3 por número y 10 por IP cada 15 min (`429 auth.otp_rate_limited`) |
+| POST | `/auth/verify` | P | `{phone_e164, code, device: {id, name, platform, app_version}}` → `{tokens, user, is_new_user}`. Errores: `auth.otp_invalid` (con `attempts_remaining`), `auth.otp_expired`, `auth.otp_too_many_attempts` |
+| POST | `/auth/refresh` | P | `{refresh_token}` → `tokens`. Errores: `auth.refresh_invalid`, `auth.refresh_reused` (revoca la familia), `auth.refresh_revoked`, `auth.refresh_expired`, `403 sync.device_revoked` |
+| POST | `/auth/logout` | A | → `204` (revoca la familia de tokens del dispositivo) |
+| GET | `/me` | A | → `{user, active_business_id, memberships: [{membership_id, business_id, business_name, role_code, permissions, status, has_pin}]}` |
+| PATCH | `/me` | A | `{full_name}` → `me` |
+| POST | `/auth/switch-business` | A | `{business_id, device}` → `{business, device, tokens, role_code}` (registra el dispositivo en ese negocio; cierra la sesión anterior del dispositivo) |
+| GET | `/dev/otp?phone_e164=` | P | **Solo `local`/`test`**: último código del proveedor falso |
 
-## 3. Negocio (B) y miembros
+`tokens` = `{access_token, refresh_token, token_type: "bearer", expires_in: 900, business_id}`.
 
-| Método | Ruta | Permiso |
-|---|---|---|
-| POST | `/businesses` | Autenticado (crea negocio + local principal + membresía *owner*) |
-| GET / PATCH | `/business` | `business.read` / `business.manage` |
-| GET / POST / PATCH | `/establishments` | `business.manage` |
-| GET | `/members` · POST `/members/invitations` · PATCH `/members/{id}` | `members.manage` |
-| GET | `/devices` · POST `/devices/{id}/revoke` | `members.manage` |
-| PUT | `/business/tax-profile` | `business.manage`: RUC, régimen, opciones de facturación |
+## 3. Negocio (B) y miembros — implementado en Fase 1 (incremento 2)
+
+| Método | Ruta | Acceso | Cuerpo → respuesta |
+|---|---|---|---|
+| POST | `/businesses` | A | `{id?, name, business_type, tax_regime?, device}` → `201 {business, device, tokens, role_code: "owner"}`; idempotente por `id` (`200` si ya existía) |
+| GET | `/business` | M | → `{id, name, business_type, tax_regime, ruc, status}` |
+| POST | `/members/invitations` | `members.manage` | `{role_code: "admin"\|"cashier"\|"accountant"}` → `201 {code (8 caracteres), role_code, expires_at}` |
+| POST | `/invitations/accept` | A | `{code}` → `{business_id, role_code}`; luego `switch-business`. Errores: `404 members.invitation_invalid`, `409 members.already_member` |
+| GET | `/members` | `members.manage` | → `[{membership_id, user_id, full_name, role_code, status}]` |
+| POST | `/members/{id}/revoke` | `members.manage` | `{reason?}` → `204`; cierra sus sesiones en el negocio. `409 members.last_owner` |
+| GET | `/devices` | `members.manage` | → `[{id, device_code, name, platform, status, revoked_at, last_seen_at}]` |
+| POST | `/devices/{id}/revoke` | `members.manage` | `{reason?}` → dispositivo; corta el acceso en la siguiente petición |
+| PUT | `/membership/pin` | M | `{pin}` (4–6 dígitos, no trivial) → `204` |
+
+Pendientes de este módulo: `PATCH /business`, `/establishments`, `PUT /business/tax-profile` y el
+cambio de rol de un miembro (Fase 2–3).
 
 ## 4. Recursos de dominio (lectura y uso en línea)
 

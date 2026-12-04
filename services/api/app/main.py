@@ -11,6 +11,9 @@ from app.core.config import get_settings
 from app.core.errors import install_error_handlers
 from app.core.ids import uuid7
 from app.core.logging import configure_logging
+from app.modules.businesses import api as businesses_api
+from app.modules.identity import api as identity_api
+from app.modules.identity import dev_api
 
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9_\-]{8,64}$")
 
@@ -35,6 +38,10 @@ def create_app() -> FastAPI:
         return response
 
     app.include_router(health.router)
+    app.include_router(identity_api.router)
+    app.include_router(businesses_api.router)
+    if settings.deploy_env in ("local", "test"):
+        app.include_router(dev_api.router)
     return app
 
 

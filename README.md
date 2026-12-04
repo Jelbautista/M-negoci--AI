@@ -5,8 +5,9 @@
 Plataforma de gestión comercial *offline-first* para microempresas y pequeños negocios del Perú:
 ventas, compras, inventario, cobros, comprobantes electrónicos y resultados, desde un celular Android.
 
-**Estado actual: Fase 1 (Fundamentos), incremento 1 completado.** Hay backend base (FastAPI) con
-migraciones, pruebas y CI. La app Flutter empieza en el incremento 2. Avance detallado en
+**Estado actual: Fase 1 (Fundamentos), incremento 2 completado.** Se puede crear una cuenta con el
+celular, crear el negocio, invitar a la ayudante y entrar a la app con PIN (también sin conexión).
+Todavía no hay ventas ni productos: eso es la Fase 2. Avance detallado en
 [docs/PROGRESS.md](docs/PROGRESS.md).
 
 > Historia del repositorio: la Fase 0 se escribió en `hanna-mia/minegocio-ai/` y se trasladó aquí
@@ -40,7 +41,7 @@ migraciones, pruebas y CI. La app Flutter empieza en el incremento 2. Avance det
 
 | Capa | Tecnología | ADR |
 |---|---|---|
-| App móvil | Flutter + Dart, Android primero; Riverpod; Drift (SQLite + SQLCipher) | [ADR-001](docs/decisions/ADR-001.md) |
+| App móvil | Flutter + Dart, Android primero; Riverpod; Drift (SQLite cifrado con SQLite3MultipleCiphers) | [ADR-001](docs/decisions/ADR-001.md), [ADR-010](docs/decisions/ADR-010.md) |
 | Backend | Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2 | [ADR-001](docs/decisions/ADR-001.md) |
 | Base de datos | PostgreSQL 16+ con Row Level Security | [ADR-005](docs/decisions/ADR-005.md) |
 | Tareas asíncronas | Cola sobre PostgreSQL (sin Redis al inicio) | [ADR-007](docs/decisions/ADR-007.md) |
@@ -60,6 +61,8 @@ make test             # pytest; las pruebas de BD usan TEST_DATABASE_URL (Postgr
 make check-docs       # documentos obligatorios y enlaces internos
 make check-schema     # esquema borrador de Fase 0 (41 aserciones)
 make check-diagrams   # renderiza los diagramas Mermaid (Node 18+ y Chromium)
+make mobile-test      # análisis y pruebas de la app (Flutter 3.50+)
+make e2e              # contrato app <-> API real con una base temporal
 ```
 
 La CI (`.github/workflows/ci.yml`) ejecuta lo mismo en cada push a `main` y en cada pull request.
@@ -67,7 +70,7 @@ La CI (`.github/workflows/ci.yml`) ejecuta lo mismo en cada push a `main` y en c
 ## Estructura
 
 ```
-apps/mobile/            Flutter (feature-first) — incremento 2 de la Fase 1
+apps/mobile/            Flutter (feature-first): primer uso, PIN, base cifrada con outbox
 services/api/           FastAPI, monolito modular (ver services/api/README.md)
   app/core/             config, errores RFC 9457, logs sin datos personales, BD + RLS, uuid7, dinero
   app/modules/          un paquete por dominio (identity, businesses, audit, …)

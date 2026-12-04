@@ -2,15 +2,16 @@
 
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy import text
 
+from app.api.deps import public
 from app.core.config import get_settings
 from app.core.db import platform_transaction
 from app.core.errors import AppError
 
-router = APIRouter(prefix="/v1/health", tags=["salud"])
+router = APIRouter(prefix="/v1/health", tags=["salud"], dependencies=[Depends(public)])
 
 
 class HealthOut(BaseModel):

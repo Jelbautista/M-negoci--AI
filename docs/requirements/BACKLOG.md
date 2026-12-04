@@ -47,7 +47,7 @@ lo cosmético) y **valor para la primera venta**.
 | F1-08 | Autorización: permisos por endpoint + recurso; prueba que recorre el router | M | M | F1-07 | US-A-03 |
 | F1-09 | Negocios, locales, membresías, invitaciones, revocación de dispositivos | M | M | F1-08 | US-B-01, A-03, A-05 |
 | F1-10 | App Flutter: esqueleto feature-first, tema accesible, Riverpod, router, i18n es-PE | M | M | F1-01 | — |
-| F1-11 | App: Drift + SQLCipher + migraciones locales + tabla `outbox` | M | M | F1-10 | — |
+| F1-11 | App: Drift + base cifrada (sqlite3mc, ADR-010) + migraciones locales + tabla `outbox` | M | M | F1-10 | — |
 | F1-12 | App: login OTP, registro de dispositivo, PIN local | M | M | F1-07, F1-11 | US-A-01, A-04 |
 | F1-13 | Auditoría transversal (`audit_logs`) con helper de servicio | M | S | F1-05 | — |
 | F1-14 | Medición de rendimiento en dispositivo de referencia (arranque, tamaño de APK) en CI | S | M | F1-10 | RNF-02, RNF-04 |
@@ -59,6 +59,12 @@ actionlint y reproducido localmente; primera ejecución en GitHub pendiente) · 
 F1-06 ◐ (`tenant_transaction` + pruebas de RLS con el rol real; falta la prueba por endpoint cuando
 existan endpoints de negocio) · F1-13 ◐ (tabla y modelo de auditoría; falta el helper de servicio).
 Leyenda: ✔ hecho con evidencia · ◐ parcial · resto pendiente.
+
+**Estado al 2026-12-04 (incremento 2)**: F1-06 ✔ (prueba que recorre el router + aislamiento por
+endpoint) · F1-07 ✔ (OTP con proveedor *fake*; proveedor real pendiente de Q4) · F1-08 ✔ ·
+F1-09 ✔ · F1-10 ✔ · F1-11 ✔ · F1-12 ✔ · F1-13 ✔ (helper de auditoría usado por identidad y
+negocios). Pendientes de Fase 1: F1-02/F1-03 en su parte no verificable aquí (imagen Docker, APK y
+CI en GitHub), F1-14 (medición en dispositivo de referencia; requiere Q8) y F1-15.
 
 **Criterio de salida de Fase 1**: un usuario se registra con OTP *fake*, crea un negocio sin
 conexión, este se sincroniza y otro negocio no puede verlo (prueba automática), con CI en verde.

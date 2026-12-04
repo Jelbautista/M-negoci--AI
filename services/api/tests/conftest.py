@@ -6,10 +6,12 @@ Alembic y la borran al final. Sin ``TEST_DATABASE_URL`` esas pruebas se omiten y
 """
 
 import os
+import secrets
 import uuid
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import psycopg
 import pytest
@@ -109,3 +111,46 @@ def admin_conn(test_db: TempDatabase) -> Iterator[psycopg.Connection]:
     with psycopg.connect(test_db.admin_dsn) as conn:
         yield conn
         conn.rollback()
+
+
+@pytest.fixture
+async def api(test_db: TempDatabase, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator["ApiClient"]:
+    """Cliente HTTP contra la app real, conectada con el rol de aplicación (sujeto a RLS)."""
+    import httpx
+
+    from app.core import config, db
+
+    monkeypatch.setenv("MINEGOCIO_DATABASE_URL", test_db.app_url.render_as_string(hide_password=False))
+    config.get_settings.cache_clear()
+    db.get_engine.cache_clear()
+    from app.main import create_app
+
+    app = create_app()
+    clients: list[httpx.AsyncClient] = []
+
+    def make_client() -> httpx.AsyncClient:
+        ip = f"10.{secrets.randbelow(250)}.{secrets.randbelow(250)}.{secrets.randbelow(250) + 1}"
+        transport = httpx.ASGITransport(app=app, client=(ip, 40000))
+        client = httpx.AsyncClient(transport=transport, base_url="http://test")
+        clients.append(client)
+        return client
+
+    try:
+        yield ApiClient(make_client)
+    finally:
+        for c in clients:
+            await c.aclose()
+        await db.get_engine().dispose()
+        config.get_settings.cache_clear()
+        db.get_engine.cache_clear()
+
+
+class ApiClient:
+    """Fábrica de clientes (cada uno simula un celular distinto, con su IP)."""
+
+    def __init__(self, factory: Callable[[], Any]) -> None:
+        self.new_client = factory
+
+
+def random_phone() -> str:
+    return f"+519{secrets.randbelow(10**8):08d}"

@@ -1,0 +1,4 @@
+tags:
+  integration:
+    # Pruebas contra la API real; se ejecutan con tools/e2e_api_contract.sh.
+    timeout: 2x
