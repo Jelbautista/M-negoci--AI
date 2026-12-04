@@ -156,7 +156,28 @@ Respuesta `200` (siempre por operación, aunque algunas fallen):
 `410 sync.resync_required` → `GET /sync/snapshot` (catálogo, stock, clientes con saldo,
 configuración), paginado.
 
-### 5.3 Catálogo de `op_type` (v1)
+### 5.3 Estado de implementación (Fase 2, incremento 2.1)
+
+Implementado y probado (`services/api/tests/test_sync_api.py`): `POST /sync/push` y
+`GET /sync/changes` (acceso: miembro activo; cada operación verifica además su permiso).
+
+| `op_type` | Permiso | Contenido (`payload`) | Errores de dominio |
+|---|---|---|---|
+| `product.upsert` | `catalog.write` | `{product: {id, name?, category_id?, unit_code?, igv_affectation_code?, tracks_stock?, is_favorite?}, variants: [{id, name?, barcode?, sku?, sale_price?, min_stock?, is_default}], base_version?, initial_stock?}` | `catalog.barcode_in_use`, `catalog.unknown_product`; en conflicto aplica SYNC_STRATEGY §5.4 y avisa `catalog.conflict_discarded` |
+| `sale.complete` | `sales.create` (+ `payments.create` si trae cobros) | Como en §5.1 (sin `cash_session_id` por ahora) | `sale.totals_mismatch`, `sale.local_number_invalid`, `catalog.unknown_variant`, `payment.customer_required`, `payment.exceeds_total`, `payment.tendered_invalid`, `customer.unknown`; avisos `stock.negative`, `sale.price_drift` |
+| `inventory.adjust` | `inventory.adjust` | `{id, variant_id, establishment_id?, quantity (con signo), reason: damaged\|expired\|gift\|mistake\|theft\|other, note?}` | `inventory.zero_quantity`, `inventory.product_not_tracked`, `catalog.unknown_variant` |
+
+Estados por operación: `applied`, `duplicate` (mismo `op_id` y contenido: devuelve el resultado o el
+error guardado), `rejected` (`sync.op_conflict`, `sync.seq_conflict`, `sync.unknown_op`,
+`authz.forbidden`, `validation.invalid` o un error de dominio; se guarda para que el reenvío obtenga
+la misma respuesta, salvo los dos primeros) y `retry` (error inesperado; no se guarda nada).
+
+Entidades en `GET /sync/changes`: `product` (con variantes; `avg_cost` solo para roles con
+`reports.read`), `stock_level` (`{variant_id, levels: [{establishment_id, quantity}]}`) y `sale` (con
+líneas y cobros; un vendedor sin `sales.read` solo recibe las suyas). Pendiente: `410` con
+resincronización completa (`/sync/snapshot`) cuando exista compactación.
+
+### 5.4 Catálogo de `op_type` (v1)
 
 `business.update`, `establishment.upsert`, `product.upsert`, `product.archive`, `category.upsert`,
 `customer.upsert`, `supplier.upsert`, `sale.complete`, `sale.void`, `payment.record`,

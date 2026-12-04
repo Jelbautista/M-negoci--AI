@@ -88,6 +88,12 @@ conexión, este se sincroniza y otro negocio no puede verlo (prueba automática)
 | F2-13 | **Batería de caos de sincronización** (N dispositivos, duplicados, reordenamiento, cortes, relojes) | M | L | RF-11 |
 | F2-14 | Conciliación de Yape/Plin manual | C | S | US-H-04 |
 
+**Estado al 2026-12-04 (incremento 2.1, servidor)**: F2-01 ✔ (260 vectores; Python y Dart idénticos) ·
+F2-03 ◐ (push idempotente y pull incremental con permisos; falta snapshot/410) · F2-04 ◐ (servidor:
+alta y edición con conflictos por campo; falta la app) · F2-05 ◐ (servidor: `sale.complete` con cobros
+y fiado; falta la app) · F2-06 ◐ (kardex, ajustes y stock negativo; faltan conteo y alertas) ·
+F2-13 ◐ (mini batería de caos en el servidor: reenvíos y desorden con 2 dispositivos).
+
 **Criterio de salida**: piloto interno con 2 dispositivos durante 5 días de uso real o simulado; 0
 duplicados y 0 pérdidas en la batería de caos; invariantes de stock y saldo verificados.
 

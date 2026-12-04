@@ -1,0 +1,2359 @@
+{
+ "version": 1,
+ "rule": "ADR-003",
+ "cases": [
+  {
+   "quantity": "4.000",
+   "unit_price": "2.5000",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "8.47",
+   "line_tax": "1.53",
+   "line_total": "10.00",
+   "note": "ejemplo T03: 4 x 2.50"
+  },
+  {
+   "quantity": "1.000",
+   "unit_price": "0.1000",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "0.08",
+   "line_tax": "0.02",
+   "line_total": "0.10",
+   "note": "céntimos con IGV"
+  },
+  {
+   "quantity": "3.000",
+   "unit_price": "0.3333",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "0.85",
+   "line_tax": "0.15",
+   "line_total": "1.00",
+   "note": "precio unitario con 4 decimales"
+  },
+  {
+   "quantity": "0.333",
+   "unit_price": "10.0000",
+   "tax_rate": "0.18",
+   "discount": "0.33",
+   "line_subtotal": "2.54",
+   "line_tax": "0.46",
+   "line_total": "3.00",
+   "note": "cantidad fraccionaria + descuento"
+  },
+  {
+   "quantity": "1.000",
+   "unit_price": "0.0050",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "0.01",
+   "line_tax": "0.00",
+   "line_total": "0.01",
+   "note": "redondeo de medio céntimo hacia arriba"
+  },
+  {
+   "quantity": "1.000",
+   "unit_price": "0.0049",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "0.00",
+   "line_tax": "0.00",
+   "line_total": "0.00",
+   "note": "redondeo hacia abajo"
+  },
+  {
+   "quantity": "2.000",
+   "unit_price": "1.1800",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "2.00",
+   "line_tax": "0.36",
+   "line_total": "2.36",
+   "note": "precio con IGV exacto"
+  },
+  {
+   "quantity": "1.000",
+   "unit_price": "100.0000",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "90.91",
+   "line_tax": "9.09",
+   "line_total": "100.00",
+   "note": "tasa especial (dato de prueba, no norma)"
+  },
+  {
+   "quantity": "7.000",
+   "unit_price": "3.5000",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "24.50",
+   "line_tax": "0.00",
+   "line_total": "24.50",
+   "note": "tasa cero (Nuevo RUS / exonerado)"
+  },
+  {
+   "quantity": "1.000",
+   "unit_price": "5.0000",
+   "tax_rate": "0.18",
+   "discount": "5.00",
+   "line_subtotal": "0.00",
+   "line_tax": "0.00",
+   "line_total": "0.00",
+   "note": "descuento total"
+  },
+  {
+   "quantity": "9999.999",
+   "unit_price": "99999.9999",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "847457541.53",
+   "line_tax": "152542357.47",
+   "line_total": "999999899.00",
+   "note": "valores grandes"
+  },
+  {
+   "quantity": "0.001",
+   "unit_price": "0.0001",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "0.00",
+   "line_tax": "0.00",
+   "line_total": "0.00",
+   "note": "mínimos"
+  },
+  {
+   "quantity": "1.500",
+   "unit_price": "4.2000",
+   "tax_rate": "0.18",
+   "discount": "0.30",
+   "line_subtotal": "5.08",
+   "line_tax": "0.92",
+   "line_total": "6.00",
+   "note": "kilos con descuento"
+  },
+  {
+   "quantity": "47.881",
+   "unit_price": "411.2618",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "19691.63",
+   "line_tax": "0.00",
+   "line_total": "19691.63"
+  },
+  {
+   "quantity": "13.377",
+   "unit_price": "144.6098",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "1934.45",
+   "line_tax": "0.00",
+   "line_total": "1934.45"
+  },
+  {
+   "quantity": "36.718",
+   "unit_price": "170.8823",
+   "tax_rate": "0.10",
+   "discount": "3516.81",
+   "line_subtotal": "2506.95",
+   "line_tax": "250.70",
+   "line_total": "2757.65"
+  },
+  {
+   "quantity": "1.380",
+   "unit_price": "311.7960",
+   "tax_rate": "0.18",
+   "discount": "388.63",
+   "line_subtotal": "35.30",
+   "line_tax": "6.35",
+   "line_total": "41.65"
+  },
+  {
+   "quantity": "24.382",
+   "unit_price": "151.9666",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "3140.04",
+   "line_tax": "565.21",
+   "line_total": "3705.25"
+  },
+  {
+   "quantity": "38.647",
+   "unit_price": "6.9105",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "242.79",
+   "line_tax": "24.28",
+   "line_total": "267.07"
+  },
+  {
+   "quantity": "26.150",
+   "unit_price": "164.5959",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "4304.18",
+   "line_tax": "0.00",
+   "line_total": "4304.18"
+  },
+  {
+   "quantity": "17.565",
+   "unit_price": "136.5372",
+   "tax_rate": "0.10",
+   "discount": "1858.13",
+   "line_subtotal": "491.05",
+   "line_tax": "49.10",
+   "line_total": "540.15"
+  },
+  {
+   "quantity": "13.100",
+   "unit_price": "65.6110",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "859.50",
+   "line_tax": "0.00",
+   "line_total": "859.50"
+  },
+  {
+   "quantity": "17.236",
+   "unit_price": "482.8953",
+   "tax_rate": "0.18",
+   "discount": "2122.06",
+   "line_subtotal": "5255.19",
+   "line_tax": "945.93",
+   "line_total": "6201.12"
+  },
+  {
+   "quantity": "39.792",
+   "unit_price": "454.7331",
+   "tax_rate": "0",
+   "discount": "14420.99",
+   "line_subtotal": "3673.75",
+   "line_tax": "0.00",
+   "line_total": "3673.75"
+  },
+  {
+   "quantity": "4.476",
+   "unit_price": "44.4370",
+   "tax_rate": "0.10",
+   "discount": "157.78",
+   "line_subtotal": "37.38",
+   "line_tax": "3.74",
+   "line_total": "41.12"
+  },
+  {
+   "quantity": "42.333",
+   "unit_price": "234.8964",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "8427.01",
+   "line_tax": "1516.86",
+   "line_total": "9943.87"
+  },
+  {
+   "quantity": "0.069",
+   "unit_price": "195.4140",
+   "tax_rate": "0.10",
+   "discount": "10.42",
+   "line_subtotal": "2.78",
+   "line_tax": "0.28",
+   "line_total": "3.06"
+  },
+  {
+   "quantity": "21.619",
+   "unit_price": "155.7595",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "3367.36",
+   "line_tax": "0.00",
+   "line_total": "3367.36"
+  },
+  {
+   "quantity": "8.043",
+   "unit_price": "29.8091",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "203.18",
+   "line_tax": "36.57",
+   "line_total": "239.75"
+  },
+  {
+   "quantity": "23.548",
+   "unit_price": "114.6954",
+   "tax_rate": "0.18",
+   "discount": "1620.21",
+   "line_subtotal": "915.80",
+   "line_tax": "164.84",
+   "line_total": "1080.64"
+  },
+  {
+   "quantity": "48.316",
+   "unit_price": "485.9094",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "19895.93",
+   "line_tax": "3581.27",
+   "line_total": "23477.20"
+  },
+  {
+   "quantity": "33.411",
+   "unit_price": "198.3181",
+   "tax_rate": "0",
+   "discount": "2387.02",
+   "line_subtotal": "4238.99",
+   "line_tax": "0.00",
+   "line_total": "4238.99"
+  },
+  {
+   "quantity": "13.661",
+   "unit_price": "345.7051",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "4293.35",
+   "line_tax": "429.33",
+   "line_total": "4722.68"
+  },
+  {
+   "quantity": "15.908",
+   "unit_price": "342.0146",
+   "tax_rate": "0.10",
+   "discount": "1948.10",
+   "line_subtotal": "3175.15",
+   "line_tax": "317.52",
+   "line_total": "3492.67"
+  },
+  {
+   "quantity": "3.147",
+   "unit_price": "349.5458",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "1100.02",
+   "line_tax": "0.00",
+   "line_total": "1100.02"
+  },
+  {
+   "quantity": "22.434",
+   "unit_price": "260.7497",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "5317.87",
+   "line_tax": "531.79",
+   "line_total": "5849.66"
+  },
+  {
+   "quantity": "42.639",
+   "unit_price": "63.3202",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "2288.06",
+   "line_tax": "411.85",
+   "line_total": "2699.91"
+  },
+  {
+   "quantity": "36.788",
+   "unit_price": "346.6081",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "11591.84",
+   "line_tax": "1159.18",
+   "line_total": "12751.02"
+  },
+  {
+   "quantity": "28.221",
+   "unit_price": "211.9090",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "5436.62",
+   "line_tax": "543.66",
+   "line_total": "5980.28"
+  },
+  {
+   "quantity": "49.128",
+   "unit_price": "355.0175",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "14780.76",
+   "line_tax": "2660.54",
+   "line_total": "17441.30"
+  },
+  {
+   "quantity": "4.998",
+   "unit_price": "415.7193",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "1760.82",
+   "line_tax": "316.95",
+   "line_total": "2077.77"
+  },
+  {
+   "quantity": "27.577",
+   "unit_price": "8.3413",
+   "tax_rate": "0.10",
+   "discount": "214.02",
+   "line_subtotal": "14.55",
+   "line_tax": "1.46",
+   "line_total": "16.01"
+  },
+  {
+   "quantity": "20.366",
+   "unit_price": "186.7047",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "3222.40",
+   "line_tax": "580.03",
+   "line_total": "3802.43"
+  },
+  {
+   "quantity": "29.191",
+   "unit_price": "17.9493",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "444.03",
+   "line_tax": "79.93",
+   "line_total": "523.96"
+  },
+  {
+   "quantity": "32.587",
+   "unit_price": "470.0535",
+   "tax_rate": "0.10",
+   "discount": "1558.53",
+   "line_subtotal": "12508.27",
+   "line_tax": "1250.83",
+   "line_total": "13759.10"
+  },
+  {
+   "quantity": "27.023",
+   "unit_price": "287.1066",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "7758.48",
+   "line_tax": "0.00",
+   "line_total": "7758.48"
+  },
+  {
+   "quantity": "12.551",
+   "unit_price": "133.7944",
+   "tax_rate": "0.18",
+   "discount": "106.75",
+   "line_subtotal": "1332.63",
+   "line_tax": "239.87",
+   "line_total": "1572.50"
+  },
+  {
+   "quantity": "15.056",
+   "unit_price": "357.5432",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "4893.79",
+   "line_tax": "489.38",
+   "line_total": "5383.17"
+  },
+  {
+   "quantity": "38.104",
+   "unit_price": "23.1198",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "746.58",
+   "line_tax": "134.38",
+   "line_total": "880.96"
+  },
+  {
+   "quantity": "34.091",
+   "unit_price": "50.3913",
+   "tax_rate": "0.18",
+   "discount": "778.32",
+   "line_subtotal": "796.25",
+   "line_tax": "143.32",
+   "line_total": "939.57"
+  },
+  {
+   "quantity": "2.175",
+   "unit_price": "216.5273",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "428.14",
+   "line_tax": "42.81",
+   "line_total": "470.95"
+  },
+  {
+   "quantity": "47.488",
+   "unit_price": "406.0687",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "16341.86",
+   "line_tax": "2941.53",
+   "line_total": "19283.39"
+  },
+  {
+   "quantity": "19.707",
+   "unit_price": "14.5320",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "286.38",
+   "line_tax": "0.00",
+   "line_total": "286.38"
+  },
+  {
+   "quantity": "17.133",
+   "unit_price": "87.5314",
+   "tax_rate": "0",
+   "discount": "678.28",
+   "line_subtotal": "821.40",
+   "line_tax": "0.00",
+   "line_total": "821.40"
+  },
+  {
+   "quantity": "45.295",
+   "unit_price": "190.0070",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "7823.97",
+   "line_tax": "782.40",
+   "line_total": "8606.37"
+  },
+  {
+   "quantity": "41.358",
+   "unit_price": "150.1048",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "5643.66",
+   "line_tax": "564.37",
+   "line_total": "6208.03"
+  },
+  {
+   "quantity": "44.368",
+   "unit_price": "20.6940",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "778.09",
+   "line_tax": "140.06",
+   "line_total": "918.15"
+  },
+  {
+   "quantity": "24.947",
+   "unit_price": "477.7225",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "10099.78",
+   "line_tax": "1817.96",
+   "line_total": "11917.74"
+  },
+  {
+   "quantity": "2.560",
+   "unit_price": "458.7056",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "1067.54",
+   "line_tax": "106.75",
+   "line_total": "1174.29"
+  },
+  {
+   "quantity": "45.937",
+   "unit_price": "37.5514",
+   "tax_rate": "0.18",
+   "discount": "111.43",
+   "line_subtotal": "1367.43",
+   "line_tax": "246.14",
+   "line_total": "1613.57"
+  },
+  {
+   "quantity": "3.480",
+   "unit_price": "69.6839",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "205.51",
+   "line_tax": "36.99",
+   "line_total": "242.50"
+  },
+  {
+   "quantity": "0.119",
+   "unit_price": "126.2473",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "13.65",
+   "line_tax": "1.37",
+   "line_total": "15.02"
+  },
+  {
+   "quantity": "30.433",
+   "unit_price": "391.4542",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "10830.12",
+   "line_tax": "1083.01",
+   "line_total": "11913.13"
+  },
+  {
+   "quantity": "26.811",
+   "unit_price": "431.3026",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "10512.41",
+   "line_tax": "1051.24",
+   "line_total": "11563.65"
+  },
+  {
+   "quantity": "20.720",
+   "unit_price": "57.3287",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "1079.86",
+   "line_tax": "107.99",
+   "line_total": "1187.85"
+  },
+  {
+   "quantity": "5.521",
+   "unit_price": "339.1851",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "1702.40",
+   "line_tax": "170.24",
+   "line_total": "1872.64"
+  },
+  {
+   "quantity": "35.410",
+   "unit_price": "293.7121",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "8813.86",
+   "line_tax": "1586.49",
+   "line_total": "10400.35"
+  },
+  {
+   "quantity": "45.454",
+   "unit_price": "494.3703",
+   "tax_rate": "0.18",
+   "discount": "15587.14",
+   "line_subtotal": "5833.87",
+   "line_tax": "1050.10",
+   "line_total": "6883.97"
+  },
+  {
+   "quantity": "24.414",
+   "unit_price": "227.4633",
+   "tax_rate": "0",
+   "discount": "2539.25",
+   "line_subtotal": "3014.04",
+   "line_tax": "0.00",
+   "line_total": "3014.04"
+  },
+  {
+   "quantity": "49.656",
+   "unit_price": "175.2210",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "7373.53",
+   "line_tax": "1327.24",
+   "line_total": "8700.77"
+  },
+  {
+   "quantity": "41.878",
+   "unit_price": "180.5136",
+   "tax_rate": "0",
+   "discount": "6614.53",
+   "line_subtotal": "945.02",
+   "line_tax": "0.00",
+   "line_total": "945.02"
+  },
+  {
+   "quantity": "22.911",
+   "unit_price": "71.3908",
+   "tax_rate": "0",
+   "discount": "672.92",
+   "line_subtotal": "962.71",
+   "line_tax": "0.00",
+   "line_total": "962.71"
+  },
+  {
+   "quantity": "24.055",
+   "unit_price": "49.1477",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "1074.77",
+   "line_tax": "107.48",
+   "line_total": "1182.25"
+  },
+  {
+   "quantity": "48.378",
+   "unit_price": "92.4766",
+   "tax_rate": "0",
+   "discount": "3519.23",
+   "line_subtotal": "954.60",
+   "line_tax": "0.00",
+   "line_total": "954.60"
+  },
+  {
+   "quantity": "3.178",
+   "unit_price": "301.8748",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "959.36",
+   "line_tax": "0.00",
+   "line_total": "959.36"
+  },
+  {
+   "quantity": "3.796",
+   "unit_price": "240.5510",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "913.13",
+   "line_tax": "0.00",
+   "line_total": "913.13"
+  },
+  {
+   "quantity": "46.497",
+   "unit_price": "385.9874",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "16315.69",
+   "line_tax": "1631.57",
+   "line_total": "17947.26"
+  },
+  {
+   "quantity": "20.892",
+   "unit_price": "300.6107",
+   "tax_rate": "0",
+   "discount": "3067.49",
+   "line_subtotal": "3212.87",
+   "line_tax": "0.00",
+   "line_total": "3212.87"
+  },
+  {
+   "quantity": "37.350",
+   "unit_price": "177.1751",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "5608.04",
+   "line_tax": "1009.45",
+   "line_total": "6617.49"
+  },
+  {
+   "quantity": "19.943",
+   "unit_price": "32.4976",
+   "tax_rate": "0",
+   "discount": "646.79",
+   "line_subtotal": "1.31",
+   "line_tax": "0.00",
+   "line_total": "1.31"
+  },
+  {
+   "quantity": "40.058",
+   "unit_price": "134.3673",
+   "tax_rate": "0",
+   "discount": "5152.94",
+   "line_subtotal": "229.55",
+   "line_tax": "0.00",
+   "line_total": "229.55"
+  },
+  {
+   "quantity": "8.414",
+   "unit_price": "212.2101",
+   "tax_rate": "0",
+   "discount": "194.35",
+   "line_subtotal": "1591.19",
+   "line_tax": "0.00",
+   "line_total": "1591.19"
+  },
+  {
+   "quantity": "40.342",
+   "unit_price": "430.9215",
+   "tax_rate": "0.18",
+   "discount": "374.82",
+   "line_subtotal": "14414.76",
+   "line_tax": "2594.66",
+   "line_total": "17009.42"
+  },
+  {
+   "quantity": "5.872",
+   "unit_price": "141.6082",
+   "tax_rate": "0",
+   "discount": "627.89",
+   "line_subtotal": "203.63",
+   "line_tax": "0.00",
+   "line_total": "203.63"
+  },
+  {
+   "quantity": "38.791",
+   "unit_price": "377.9141",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "13326.97",
+   "line_tax": "1332.70",
+   "line_total": "14659.67"
+  },
+  {
+   "quantity": "41.924",
+   "unit_price": "459.1201",
+   "tax_rate": "0",
+   "discount": "866.11",
+   "line_subtotal": "18382.04",
+   "line_tax": "0.00",
+   "line_total": "18382.04"
+  },
+  {
+   "quantity": "28.250",
+   "unit_price": "452.4668",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "11620.17",
+   "line_tax": "1162.02",
+   "line_total": "12782.19"
+  },
+  {
+   "quantity": "34.940",
+   "unit_price": "149.3690",
+   "tax_rate": "0.10",
+   "discount": "2145.42",
+   "line_subtotal": "2794.12",
+   "line_tax": "279.41",
+   "line_total": "3073.53"
+  },
+  {
+   "quantity": "10.006",
+   "unit_price": "346.3595",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "3465.67",
+   "line_tax": "0.00",
+   "line_total": "3465.67"
+  },
+  {
+   "quantity": "9.820",
+   "unit_price": "106.2459",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "948.48",
+   "line_tax": "94.85",
+   "line_total": "1043.33"
+  },
+  {
+   "quantity": "5.681",
+   "unit_price": "477.5406",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "2466.28",
+   "line_tax": "246.63",
+   "line_total": "2712.91"
+  },
+  {
+   "quantity": "13.876",
+   "unit_price": "466.6918",
+   "tax_rate": "0.18",
+   "discount": "3770.05",
+   "line_subtotal": "2293.03",
+   "line_tax": "412.74",
+   "line_total": "2705.77"
+  },
+  {
+   "quantity": "27.308",
+   "unit_price": "364.5829",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "9050.94",
+   "line_tax": "905.09",
+   "line_total": "9956.03"
+  },
+  {
+   "quantity": "5.626",
+   "unit_price": "452.3116",
+   "tax_rate": "0.18",
+   "discount": "2085.70",
+   "line_subtotal": "388.99",
+   "line_tax": "70.02",
+   "line_total": "459.01"
+  },
+  {
+   "quantity": "2.770",
+   "unit_price": "284.3117",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "787.54",
+   "line_tax": "0.00",
+   "line_total": "787.54"
+  },
+  {
+   "quantity": "25.576",
+   "unit_price": "165.6814",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "4237.47",
+   "line_tax": "0.00",
+   "line_total": "4237.47"
+  },
+  {
+   "quantity": "31.619",
+   "unit_price": "368.2856",
+   "tax_rate": "0",
+   "discount": "5385.66",
+   "line_subtotal": "6259.16",
+   "line_tax": "0.00",
+   "line_total": "6259.16"
+  },
+  {
+   "quantity": "44.553",
+   "unit_price": "122.0531",
+   "tax_rate": "0.10",
+   "discount": "2890.25",
+   "line_subtotal": "2315.98",
+   "line_tax": "231.60",
+   "line_total": "2547.58"
+  },
+  {
+   "quantity": "40.861",
+   "unit_price": "329.7505",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "11418.59",
+   "line_tax": "2055.35",
+   "line_total": "13473.94"
+  },
+  {
+   "quantity": "26.324",
+   "unit_price": "305.9859",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "6826.08",
+   "line_tax": "1228.69",
+   "line_total": "8054.77"
+  },
+  {
+   "quantity": "32.374",
+   "unit_price": "89.3964",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "2894.12",
+   "line_tax": "0.00",
+   "line_total": "2894.12"
+  },
+  {
+   "quantity": "44.440",
+   "unit_price": "95.3639",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "3852.70",
+   "line_tax": "385.27",
+   "line_total": "4237.97"
+  },
+  {
+   "quantity": "49.250",
+   "unit_price": "363.2354",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "16263.04",
+   "line_tax": "1626.30",
+   "line_total": "17889.34"
+  },
+  {
+   "quantity": "39.829",
+   "unit_price": "395.4594",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "15750.75",
+   "line_tax": "0.00",
+   "line_total": "15750.75"
+  },
+  {
+   "quantity": "21.908",
+   "unit_price": "367.4622",
+   "tax_rate": "0",
+   "discount": "1701.29",
+   "line_subtotal": "6349.07",
+   "line_tax": "0.00",
+   "line_total": "6349.07"
+  },
+  {
+   "quantity": "18.271",
+   "unit_price": "85.4033",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "1322.37",
+   "line_tax": "238.03",
+   "line_total": "1560.40"
+  },
+  {
+   "quantity": "10.738",
+   "unit_price": "254.0127",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "2479.63",
+   "line_tax": "247.96",
+   "line_total": "2727.59"
+  },
+  {
+   "quantity": "28.486",
+   "unit_price": "423.4069",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "10964.70",
+   "line_tax": "1096.47",
+   "line_total": "12061.17"
+  },
+  {
+   "quantity": "38.739",
+   "unit_price": "92.2778",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "3249.77",
+   "line_tax": "324.98",
+   "line_total": "3574.75"
+  },
+  {
+   "quantity": "2.738",
+   "unit_price": "459.9081",
+   "tax_rate": "0.18",
+   "discount": "1154.97",
+   "line_subtotal": "88.36",
+   "line_tax": "15.90",
+   "line_total": "104.26"
+  },
+  {
+   "quantity": "6.417",
+   "unit_price": "149.3730",
+   "tax_rate": "0.10",
+   "discount": "526.58",
+   "line_subtotal": "392.68",
+   "line_tax": "39.27",
+   "line_total": "431.95"
+  },
+  {
+   "quantity": "36.803",
+   "unit_price": "186.4851",
+   "tax_rate": "0.18",
+   "discount": "5522.57",
+   "line_subtotal": "1136.14",
+   "line_tax": "204.50",
+   "line_total": "1340.64"
+  },
+  {
+   "quantity": "31.392",
+   "unit_price": "452.8051",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "14214.46",
+   "line_tax": "0.00",
+   "line_total": "14214.46"
+  },
+  {
+   "quantity": "9.004",
+   "unit_price": "125.6487",
+   "tax_rate": "0.18",
+   "discount": "250.96",
+   "line_subtotal": "746.08",
+   "line_tax": "134.30",
+   "line_total": "880.38"
+  },
+  {
+   "quantity": "11.938",
+   "unit_price": "359.4159",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "4290.71",
+   "line_tax": "0.00",
+   "line_total": "4290.71"
+  },
+  {
+   "quantity": "29.676",
+   "unit_price": "456.0767",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "13534.53",
+   "line_tax": "0.00",
+   "line_total": "13534.53"
+  },
+  {
+   "quantity": "0.411",
+   "unit_price": "436.5359",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "152.05",
+   "line_tax": "27.37",
+   "line_total": "179.42"
+  },
+  {
+   "quantity": "30.753",
+   "unit_price": "225.9239",
+   "tax_rate": "0.18",
+   "discount": "4619.03",
+   "line_subtotal": "1973.57",
+   "line_tax": "355.24",
+   "line_total": "2328.81"
+  },
+  {
+   "quantity": "43.026",
+   "unit_price": "303.3817",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "11062.12",
+   "line_tax": "1991.18",
+   "line_total": "13053.30"
+  },
+  {
+   "quantity": "6.659",
+   "unit_price": "119.3359",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "794.66",
+   "line_tax": "0.00",
+   "line_total": "794.66"
+  },
+  {
+   "quantity": "23.338",
+   "unit_price": "493.5089",
+   "tax_rate": "0.18",
+   "discount": "8175.91",
+   "line_subtotal": "2831.86",
+   "line_tax": "509.74",
+   "line_total": "3341.60"
+  },
+  {
+   "quantity": "21.034",
+   "unit_price": "444.9903",
+   "tax_rate": "0.18",
+   "discount": "3206.53",
+   "line_subtotal": "5214.75",
+   "line_tax": "938.65",
+   "line_total": "6153.40"
+  },
+  {
+   "quantity": "27.277",
+   "unit_price": "242.6270",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "5608.59",
+   "line_tax": "1009.55",
+   "line_total": "6618.14"
+  },
+  {
+   "quantity": "40.230",
+   "unit_price": "146.2536",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "5883.78",
+   "line_tax": "0.00",
+   "line_total": "5883.78"
+  },
+  {
+   "quantity": "29.346",
+   "unit_price": "298.4831",
+   "tax_rate": "0",
+   "discount": "2432.10",
+   "line_subtotal": "6327.19",
+   "line_tax": "0.00",
+   "line_total": "6327.19"
+  },
+  {
+   "quantity": "3.515",
+   "unit_price": "414.8188",
+   "tax_rate": "0.18",
+   "discount": "89.10",
+   "line_subtotal": "1160.16",
+   "line_tax": "208.83",
+   "line_total": "1368.99"
+  },
+  {
+   "quantity": "22.761",
+   "unit_price": "457.5428",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "9467.39",
+   "line_tax": "946.74",
+   "line_total": "10414.13"
+  },
+  {
+   "quantity": "30.624",
+   "unit_price": "376.0230",
+   "tax_rate": "0.10",
+   "discount": "5262.75",
+   "line_subtotal": "5684.16",
+   "line_tax": "568.42",
+   "line_total": "6252.58"
+  },
+  {
+   "quantity": "39.171",
+   "unit_price": "121.2733",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "4750.40",
+   "line_tax": "0.00",
+   "line_total": "4750.40"
+  },
+  {
+   "quantity": "14.273",
+   "unit_price": "372.7626",
+   "tax_rate": "0.18",
+   "discount": "2330.16",
+   "line_subtotal": "2534.14",
+   "line_tax": "456.14",
+   "line_total": "2990.28"
+  },
+  {
+   "quantity": "22.648",
+   "unit_price": "84.5436",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "1622.66",
+   "line_tax": "292.08",
+   "line_total": "1914.74"
+  },
+  {
+   "quantity": "45.505",
+   "unit_price": "173.5032",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "7177.51",
+   "line_tax": "717.75",
+   "line_total": "7895.26"
+  },
+  {
+   "quantity": "37.728",
+   "unit_price": "469.3054",
+   "tax_rate": "0.18",
+   "discount": "14530.06",
+   "line_subtotal": "2691.43",
+   "line_tax": "484.46",
+   "line_total": "3175.89"
+  },
+  {
+   "quantity": "9.504",
+   "unit_price": "136.4936",
+   "tax_rate": "0.10",
+   "discount": "128.54",
+   "line_subtotal": "1062.45",
+   "line_tax": "106.25",
+   "line_total": "1168.70"
+  },
+  {
+   "quantity": "13.999",
+   "unit_price": "499.9068",
+   "tax_rate": "0",
+   "discount": "5598.20",
+   "line_subtotal": "1400.00",
+   "line_tax": "0.00",
+   "line_total": "1400.00"
+  },
+  {
+   "quantity": "23.654",
+   "unit_price": "356.7116",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "7150.56",
+   "line_tax": "1287.10",
+   "line_total": "8437.66"
+  },
+  {
+   "quantity": "0.126",
+   "unit_price": "291.8295",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "31.16",
+   "line_tax": "5.61",
+   "line_total": "36.77"
+  },
+  {
+   "quantity": "19.359",
+   "unit_price": "113.7754",
+   "tax_rate": "0.18",
+   "discount": "1949.26",
+   "line_subtotal": "214.68",
+   "line_tax": "38.64",
+   "line_total": "253.32"
+  },
+  {
+   "quantity": "0.092",
+   "unit_price": "257.1034",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "23.65",
+   "line_tax": "0.00",
+   "line_total": "23.65"
+  },
+  {
+   "quantity": "41.849",
+   "unit_price": "379.1343",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "14423.99",
+   "line_tax": "1442.40",
+   "line_total": "15866.39"
+  },
+  {
+   "quantity": "22.097",
+   "unit_price": "138.5244",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "2782.70",
+   "line_tax": "278.27",
+   "line_total": "3060.97"
+  },
+  {
+   "quantity": "18.898",
+   "unit_price": "438.4373",
+   "tax_rate": "0.18",
+   "discount": "5470.18",
+   "line_subtotal": "2385.94",
+   "line_tax": "429.47",
+   "line_total": "2815.41"
+  },
+  {
+   "quantity": "3.127",
+   "unit_price": "486.9799",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "1290.50",
+   "line_tax": "232.29",
+   "line_total": "1522.79"
+  },
+  {
+   "quantity": "25.483",
+   "unit_price": "131.9492",
+   "tax_rate": "0.10",
+   "discount": "2151.31",
+   "line_subtotal": "1101.05",
+   "line_tax": "110.10",
+   "line_total": "1211.15"
+  },
+  {
+   "quantity": "30.556",
+   "unit_price": "400.5795",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "12240.11",
+   "line_tax": "0.00",
+   "line_total": "12240.11"
+  },
+  {
+   "quantity": "11.550",
+   "unit_price": "294.7562",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "3404.43",
+   "line_tax": "0.00",
+   "line_total": "3404.43"
+  },
+  {
+   "quantity": "24.866",
+   "unit_price": "206.1428",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "4344.03",
+   "line_tax": "781.92",
+   "line_total": "5125.95"
+  },
+  {
+   "quantity": "28.851",
+   "unit_price": "10.3568",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "298.80",
+   "line_tax": "0.00",
+   "line_total": "298.80"
+  },
+  {
+   "quantity": "22.729",
+   "unit_price": "454.2077",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "8748.89",
+   "line_tax": "1574.80",
+   "line_total": "10323.69"
+  },
+  {
+   "quantity": "16.382",
+   "unit_price": "319.1346",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "4430.56",
+   "line_tax": "797.50",
+   "line_total": "5228.06"
+  },
+  {
+   "quantity": "45.450",
+   "unit_price": "497.7787",
+   "tax_rate": "0",
+   "discount": "21095.85",
+   "line_subtotal": "1528.19",
+   "line_tax": "0.00",
+   "line_total": "1528.19"
+  },
+  {
+   "quantity": "47.386",
+   "unit_price": "265.5538",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "12583.53",
+   "line_tax": "0.00",
+   "line_total": "12583.53"
+  },
+  {
+   "quantity": "0.727",
+   "unit_price": "476.8880",
+   "tax_rate": "0.18",
+   "discount": "82.19",
+   "line_subtotal": "224.16",
+   "line_tax": "40.35",
+   "line_total": "264.51"
+  },
+  {
+   "quantity": "17.871",
+   "unit_price": "208.7805",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "3731.12",
+   "line_tax": "0.00",
+   "line_total": "3731.12"
+  },
+  {
+   "quantity": "31.418",
+   "unit_price": "480.8538",
+   "tax_rate": "0.18",
+   "discount": "137.32",
+   "line_subtotal": "12686.56",
+   "line_tax": "2283.58",
+   "line_total": "14970.14"
+  },
+  {
+   "quantity": "23.798",
+   "unit_price": "499.2283",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "11880.64",
+   "line_tax": "0.00",
+   "line_total": "11880.64"
+  },
+  {
+   "quantity": "44.295",
+   "unit_price": "204.0725",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "9039.39",
+   "line_tax": "0.00",
+   "line_total": "9039.39"
+  },
+  {
+   "quantity": "45.619",
+   "unit_price": "347.2548",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "15841.42",
+   "line_tax": "0.00",
+   "line_total": "15841.42"
+  },
+  {
+   "quantity": "7.648",
+   "unit_price": "32.7492",
+   "tax_rate": "0.10",
+   "discount": "95.93",
+   "line_subtotal": "140.49",
+   "line_tax": "14.05",
+   "line_total": "154.54"
+  },
+  {
+   "quantity": "25.548",
+   "unit_price": "385.6205",
+   "tax_rate": "0.10",
+   "discount": "4718.23",
+   "line_subtotal": "4666.91",
+   "line_tax": "466.69",
+   "line_total": "5133.60"
+  },
+  {
+   "quantity": "4.401",
+   "unit_price": "139.5543",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "558.35",
+   "line_tax": "55.83",
+   "line_total": "614.18"
+  },
+  {
+   "quantity": "12.120",
+   "unit_price": "278.8918",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "3380.17",
+   "line_tax": "0.00",
+   "line_total": "3380.17"
+  },
+  {
+   "quantity": "25.854",
+   "unit_price": "31.3205",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "686.24",
+   "line_tax": "123.52",
+   "line_total": "809.76"
+  },
+  {
+   "quantity": "23.060",
+   "unit_price": "491.8172",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "11341.30",
+   "line_tax": "0.00",
+   "line_total": "11341.30"
+  },
+  {
+   "quantity": "7.859",
+   "unit_price": "376.3315",
+   "tax_rate": "0.10",
+   "discount": "480.76",
+   "line_subtotal": "2251.66",
+   "line_tax": "225.17",
+   "line_total": "2476.83"
+  },
+  {
+   "quantity": "32.854",
+   "unit_price": "458.0005",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "13679.23",
+   "line_tax": "1367.92",
+   "line_total": "15047.15"
+  },
+  {
+   "quantity": "47.210",
+   "unit_price": "51.5388",
+   "tax_rate": "0",
+   "discount": "2286.64",
+   "line_subtotal": "146.51",
+   "line_tax": "0.00",
+   "line_total": "146.51"
+  },
+  {
+   "quantity": "5.939",
+   "unit_price": "85.2208",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "428.92",
+   "line_tax": "77.21",
+   "line_total": "506.13"
+  },
+  {
+   "quantity": "10.329",
+   "unit_price": "271.7352",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "2551.59",
+   "line_tax": "255.16",
+   "line_total": "2806.75"
+  },
+  {
+   "quantity": "1.718",
+   "unit_price": "51.4984",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "80.43",
+   "line_tax": "8.04",
+   "line_total": "88.47"
+  },
+  {
+   "quantity": "11.909",
+   "unit_price": "87.4198",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "946.44",
+   "line_tax": "94.64",
+   "line_total": "1041.08"
+  },
+  {
+   "quantity": "17.379",
+   "unit_price": "333.2222",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "5791.07",
+   "line_tax": "0.00",
+   "line_total": "5791.07"
+  },
+  {
+   "quantity": "9.609",
+   "unit_price": "272.1852",
+   "tax_rate": "0.18",
+   "discount": "2306.41",
+   "line_subtotal": "261.88",
+   "line_tax": "47.14",
+   "line_total": "309.02"
+  },
+  {
+   "quantity": "39.320",
+   "unit_price": "111.6473",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "3990.88",
+   "line_tax": "399.09",
+   "line_total": "4389.97"
+  },
+  {
+   "quantity": "19.381",
+   "unit_price": "19.9642",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "327.91",
+   "line_tax": "59.02",
+   "line_total": "386.93"
+  },
+  {
+   "quantity": "10.091",
+   "unit_price": "419.9964",
+   "tax_rate": "0.10",
+   "discount": "37.01",
+   "line_subtotal": "3819.25",
+   "line_tax": "381.92",
+   "line_total": "4201.17"
+  },
+  {
+   "quantity": "49.676",
+   "unit_price": "320.8732",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "15939.70",
+   "line_tax": "0.00",
+   "line_total": "15939.70"
+  },
+  {
+   "quantity": "13.025",
+   "unit_price": "259.9137",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "3077.62",
+   "line_tax": "307.76",
+   "line_total": "3385.38"
+  },
+  {
+   "quantity": "4.544",
+   "unit_price": "349.8528",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "1347.23",
+   "line_tax": "242.50",
+   "line_total": "1589.73"
+  },
+  {
+   "quantity": "46.673",
+   "unit_price": "249.7447",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "10596.66",
+   "line_tax": "1059.67",
+   "line_total": "11656.33"
+  },
+  {
+   "quantity": "46.759",
+   "unit_price": "435.2929",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "17249.03",
+   "line_tax": "3104.83",
+   "line_total": "20353.86"
+  },
+  {
+   "quantity": "37.146",
+   "unit_price": "448.2380",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "14110.38",
+   "line_tax": "2539.87",
+   "line_total": "16650.25"
+  },
+  {
+   "quantity": "11.404",
+   "unit_price": "228.2952",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "2603.48",
+   "line_tax": "0.00",
+   "line_total": "2603.48"
+  },
+  {
+   "quantity": "25.265",
+   "unit_price": "179.3862",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "4120.17",
+   "line_tax": "412.02",
+   "line_total": "4532.19"
+  },
+  {
+   "quantity": "17.726",
+   "unit_price": "322.5876",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "5198.35",
+   "line_tax": "519.84",
+   "line_total": "5718.19"
+  },
+  {
+   "quantity": "26.595",
+   "unit_price": "180.6826",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "4072.25",
+   "line_tax": "733.00",
+   "line_total": "4805.25"
+  },
+  {
+   "quantity": "35.404",
+   "unit_price": "357.4425",
+   "tax_rate": "0.10",
+   "discount": "1439.13",
+   "line_subtotal": "10196.15",
+   "line_tax": "1019.61",
+   "line_total": "11215.76"
+  },
+  {
+   "quantity": "47.368",
+   "unit_price": "82.6778",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "3916.28",
+   "line_tax": "0.00",
+   "line_total": "3916.28"
+  },
+  {
+   "quantity": "47.772",
+   "unit_price": "261.0722",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "10569.44",
+   "line_tax": "1902.50",
+   "line_total": "12471.94"
+  },
+  {
+   "quantity": "36.771",
+   "unit_price": "17.4987",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "643.44",
+   "line_tax": "0.00",
+   "line_total": "643.44"
+  },
+  {
+   "quantity": "30.708",
+   "unit_price": "418.1382",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "12840.19",
+   "line_tax": "0.00",
+   "line_total": "12840.19"
+  },
+  {
+   "quantity": "22.179",
+   "unit_price": "391.0254",
+   "tax_rate": "0.18",
+   "discount": "6264.75",
+   "line_subtotal": "2040.51",
+   "line_tax": "367.29",
+   "line_total": "2407.80"
+  },
+  {
+   "quantity": "28.579",
+   "unit_price": "131.8838",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "3194.16",
+   "line_tax": "574.95",
+   "line_total": "3769.11"
+  },
+  {
+   "quantity": "31.469",
+   "unit_price": "111.6535",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "2977.64",
+   "line_tax": "535.98",
+   "line_total": "3513.62"
+  },
+  {
+   "quantity": "37.867",
+   "unit_price": "294.6769",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "11158.53",
+   "line_tax": "0.00",
+   "line_total": "11158.53"
+  },
+  {
+   "quantity": "32.832",
+   "unit_price": "255.1600",
+   "tax_rate": "0.10",
+   "discount": "6114.96",
+   "line_subtotal": "2056.77",
+   "line_tax": "205.68",
+   "line_total": "2262.45"
+  },
+  {
+   "quantity": "0.085",
+   "unit_price": "350.2956",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "27.07",
+   "line_tax": "2.71",
+   "line_total": "29.78"
+  },
+  {
+   "quantity": "28.074",
+   "unit_price": "281.2916",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "6692.36",
+   "line_tax": "1204.62",
+   "line_total": "7896.98"
+  },
+  {
+   "quantity": "46.902",
+   "unit_price": "479.6504",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "19064.88",
+   "line_tax": "3431.68",
+   "line_total": "22496.56"
+  },
+  {
+   "quantity": "17.828",
+   "unit_price": "83.3098",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "1258.69",
+   "line_tax": "226.56",
+   "line_total": "1485.25"
+  },
+  {
+   "quantity": "11.313",
+   "unit_price": "339.4641",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "3254.54",
+   "line_tax": "585.82",
+   "line_total": "3840.36"
+  },
+  {
+   "quantity": "0.960",
+   "unit_price": "218.4725",
+   "tax_rate": "0",
+   "discount": "140.02",
+   "line_subtotal": "69.71",
+   "line_tax": "0.00",
+   "line_total": "69.71"
+  },
+  {
+   "quantity": "39.864",
+   "unit_price": "159.2922",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "6350.02",
+   "line_tax": "0.00",
+   "line_total": "6350.02"
+  },
+  {
+   "quantity": "30.971",
+   "unit_price": "128.7097",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "3378.19",
+   "line_tax": "608.08",
+   "line_total": "3986.27"
+  },
+  {
+   "quantity": "20.009",
+   "unit_price": "314.9555",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "5340.63",
+   "line_tax": "961.31",
+   "line_total": "6301.94"
+  },
+  {
+   "quantity": "6.631",
+   "unit_price": "343.2961",
+   "tax_rate": "0.18",
+   "discount": "1222.63",
+   "line_subtotal": "893.03",
+   "line_tax": "160.74",
+   "line_total": "1053.77"
+  },
+  {
+   "quantity": "41.648",
+   "unit_price": "479.0236",
+   "tax_rate": "0",
+   "discount": "17322.33",
+   "line_subtotal": "2628.04",
+   "line_tax": "0.00",
+   "line_total": "2628.04"
+  },
+  {
+   "quantity": "40.140",
+   "unit_price": "137.0202",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "4999.99",
+   "line_tax": "500.00",
+   "line_total": "5499.99"
+  },
+  {
+   "quantity": "25.924",
+   "unit_price": "416.2150",
+   "tax_rate": "0",
+   "discount": "5933.49",
+   "line_subtotal": "4856.47",
+   "line_tax": "0.00",
+   "line_total": "4856.47"
+  },
+  {
+   "quantity": "43.522",
+   "unit_price": "296.5152",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "11731.75",
+   "line_tax": "1173.18",
+   "line_total": "12904.93"
+  },
+  {
+   "quantity": "35.023",
+   "unit_price": "272.8097",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "9554.61",
+   "line_tax": "0.00",
+   "line_total": "9554.61"
+  },
+  {
+   "quantity": "21.829",
+   "unit_price": "165.0751",
+   "tax_rate": "0.10",
+   "discount": "3481.23",
+   "line_subtotal": "111.08",
+   "line_tax": "11.11",
+   "line_total": "122.19"
+  },
+  {
+   "quantity": "22.792",
+   "unit_price": "313.3707",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "7142.34",
+   "line_tax": "0.00",
+   "line_total": "7142.34"
+  },
+  {
+   "quantity": "42.782",
+   "unit_price": "75.2591",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "3219.73",
+   "line_tax": "0.00",
+   "line_total": "3219.73"
+  },
+  {
+   "quantity": "2.118",
+   "unit_price": "329.9993",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "592.32",
+   "line_tax": "106.62",
+   "line_total": "698.94"
+  },
+  {
+   "quantity": "27.904",
+   "unit_price": "94.2158",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "2227.97",
+   "line_tax": "401.03",
+   "line_total": "2629.00"
+  },
+  {
+   "quantity": "6.742",
+   "unit_price": "30.0837",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "171.88",
+   "line_tax": "30.94",
+   "line_total": "202.82"
+  },
+  {
+   "quantity": "45.897",
+   "unit_price": "277.6509",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "12743.34",
+   "line_tax": "0.00",
+   "line_total": "12743.34"
+  },
+  {
+   "quantity": "31.407",
+   "unit_price": "176.8372",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "5553.93",
+   "line_tax": "0.00",
+   "line_total": "5553.93"
+  },
+  {
+   "quantity": "7.070",
+   "unit_price": "235.0983",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "1408.59",
+   "line_tax": "253.55",
+   "line_total": "1662.14"
+  },
+  {
+   "quantity": "26.562",
+   "unit_price": "261.6767",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "5890.39",
+   "line_tax": "1060.27",
+   "line_total": "6950.66"
+  },
+  {
+   "quantity": "2.672",
+   "unit_price": "216.5325",
+   "tax_rate": "0",
+   "discount": "206.10",
+   "line_subtotal": "372.47",
+   "line_tax": "0.00",
+   "line_total": "372.47"
+  },
+  {
+   "quantity": "37.066",
+   "unit_price": "3.8905",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "131.10",
+   "line_tax": "13.11",
+   "line_total": "144.21"
+  },
+  {
+   "quantity": "16.041",
+   "unit_price": "250.3359",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "3650.58",
+   "line_tax": "365.06",
+   "line_total": "4015.64"
+  },
+  {
+   "quantity": "19.736",
+   "unit_price": "217.8907",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "3909.35",
+   "line_tax": "390.94",
+   "line_total": "4300.29"
+  },
+  {
+   "quantity": "46.418",
+   "unit_price": "91.0835",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "4227.91",
+   "line_tax": "0.00",
+   "line_total": "4227.91"
+  },
+  {
+   "quantity": "9.942",
+   "unit_price": "179.6543",
+   "tax_rate": "0.10",
+   "discount": "432.46",
+   "line_subtotal": "1230.60",
+   "line_tax": "123.06",
+   "line_total": "1353.66"
+  },
+  {
+   "quantity": "30.481",
+   "unit_price": "439.5190",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "13396.98",
+   "line_tax": "0.00",
+   "line_total": "13396.98"
+  },
+  {
+   "quantity": "26.144",
+   "unit_price": "268.4259",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "6379.75",
+   "line_tax": "637.98",
+   "line_total": "7017.73"
+  },
+  {
+   "quantity": "6.393",
+   "unit_price": "50.8542",
+   "tax_rate": "0.10",
+   "discount": "92.90",
+   "line_subtotal": "211.10",
+   "line_tax": "21.11",
+   "line_total": "232.21"
+  },
+  {
+   "quantity": "46.119",
+   "unit_price": "105.1537",
+   "tax_rate": "0.10",
+   "discount": "4319.87",
+   "line_subtotal": "481.55",
+   "line_tax": "48.16",
+   "line_total": "529.71"
+  },
+  {
+   "quantity": "24.200",
+   "unit_price": "497.5193",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "10945.43",
+   "line_tax": "1094.54",
+   "line_total": "12039.97"
+  },
+  {
+   "quantity": "13.300",
+   "unit_price": "157.8752",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "1779.44",
+   "line_tax": "320.30",
+   "line_total": "2099.74"
+  },
+  {
+   "quantity": "13.228",
+   "unit_price": "462.8403",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "6122.45",
+   "line_tax": "0.00",
+   "line_total": "6122.45"
+  },
+  {
+   "quantity": "10.544",
+   "unit_price": "448.5848",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "4008.37",
+   "line_tax": "721.51",
+   "line_total": "4729.88"
+  },
+  {
+   "quantity": "10.046",
+   "unit_price": "178.2603",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "1628.00",
+   "line_tax": "162.80",
+   "line_total": "1790.80"
+  },
+  {
+   "quantity": "34.230",
+   "unit_price": "228.3905",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "6625.26",
+   "line_tax": "1192.55",
+   "line_total": "7817.81"
+  },
+  {
+   "quantity": "9.701",
+   "unit_price": "107.5445",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "884.14",
+   "line_tax": "159.15",
+   "line_total": "1043.29"
+  },
+  {
+   "quantity": "15.204",
+   "unit_price": "128.8757",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "1781.30",
+   "line_tax": "178.13",
+   "line_total": "1959.43"
+  },
+  {
+   "quantity": "38.765",
+   "unit_price": "149.0778",
+   "tax_rate": "0",
+   "discount": "5201.26",
+   "line_subtotal": "577.74",
+   "line_tax": "0.00",
+   "line_total": "577.74"
+  },
+  {
+   "quantity": "39.959",
+   "unit_price": "36.8669",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "1339.24",
+   "line_tax": "133.92",
+   "line_total": "1473.16"
+  },
+  {
+   "quantity": "19.578",
+   "unit_price": "335.3211",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "6564.92",
+   "line_tax": "0.00",
+   "line_total": "6564.92"
+  },
+  {
+   "quantity": "41.363",
+   "unit_price": "471.5037",
+   "tax_rate": "0",
+   "discount": "10829.33",
+   "line_subtotal": "8673.48",
+   "line_tax": "0.00",
+   "line_total": "8673.48"
+  },
+  {
+   "quantity": "11.127",
+   "unit_price": "469.5192",
+   "tax_rate": "0.18",
+   "discount": "0.00",
+   "line_subtotal": "4427.41",
+   "line_tax": "796.93",
+   "line_total": "5224.34"
+  },
+  {
+   "quantity": "48.610",
+   "unit_price": "499.3873",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "24275.22",
+   "line_tax": "0.00",
+   "line_total": "24275.22"
+  },
+  {
+   "quantity": "1.435",
+   "unit_price": "400.0047",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "521.83",
+   "line_tax": "52.18",
+   "line_total": "574.01"
+  },
+  {
+   "quantity": "38.483",
+   "unit_price": "136.0312",
+   "tax_rate": "0.18",
+   "discount": "763.10",
+   "line_subtotal": "3789.65",
+   "line_tax": "682.14",
+   "line_total": "4471.79"
+  },
+  {
+   "quantity": "20.349",
+   "unit_price": "13.5813",
+   "tax_rate": "0",
+   "discount": "261.94",
+   "line_subtotal": "14.43",
+   "line_tax": "0.00",
+   "line_total": "14.43"
+  },
+  {
+   "quantity": "33.973",
+   "unit_price": "221.2061",
+   "tax_rate": "0",
+   "discount": "960.48",
+   "line_subtotal": "6554.55",
+   "line_tax": "0.00",
+   "line_total": "6554.55"
+  },
+  {
+   "quantity": "26.261",
+   "unit_price": "365.1183",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "9588.37",
+   "line_tax": "0.00",
+   "line_total": "9588.37"
+  },
+  {
+   "quantity": "25.089",
+   "unit_price": "219.5868",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "5008.37",
+   "line_tax": "500.84",
+   "line_total": "5509.21"
+  },
+  {
+   "quantity": "26.453",
+   "unit_price": "380.7763",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "10072.68",
+   "line_tax": "0.00",
+   "line_total": "10072.68"
+  },
+  {
+   "quantity": "13.605",
+   "unit_price": "114.0795",
+   "tax_rate": "0",
+   "discount": "559.87",
+   "line_subtotal": "992.18",
+   "line_tax": "0.00",
+   "line_total": "992.18"
+  },
+  {
+   "quantity": "46.376",
+   "unit_price": "203.6842",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "8587.33",
+   "line_tax": "858.73",
+   "line_total": "9446.06"
+  },
+  {
+   "quantity": "30.802",
+   "unit_price": "376.5369",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "11598.09",
+   "line_tax": "0.00",
+   "line_total": "11598.09"
+  },
+  {
+   "quantity": "13.421",
+   "unit_price": "413.6640",
+   "tax_rate": "0",
+   "discount": "4925.37",
+   "line_subtotal": "626.41",
+   "line_tax": "0.00",
+   "line_total": "626.41"
+  },
+  {
+   "quantity": "39.171",
+   "unit_price": "182.5566",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "7150.92",
+   "line_tax": "0.00",
+   "line_total": "7150.92"
+  },
+  {
+   "quantity": "12.118",
+   "unit_price": "481.0830",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "5299.78",
+   "line_tax": "529.98",
+   "line_total": "5829.76"
+  },
+  {
+   "quantity": "4.301",
+   "unit_price": "168.7711",
+   "tax_rate": "0.10",
+   "discount": "0.00",
+   "line_subtotal": "659.89",
+   "line_tax": "65.99",
+   "line_total": "725.88"
+  },
+  {
+   "quantity": "14.172",
+   "unit_price": "418.1171",
+   "tax_rate": "0",
+   "discount": "0.00",
+   "line_subtotal": "5925.56",
+   "line_tax": "0.00",
+   "line_total": "5925.56"
+  }
+ ]
+}
