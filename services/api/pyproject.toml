@@ -13,6 +13,7 @@ dependencies = [
   "psycopg[binary]>=3.2",
   "alembic>=1.14",
   "structlog>=24.4",
+  "pyjwt>=2.9",
 ]
 
 [dependency-groups]
@@ -47,7 +48,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # textos en español con tildes y signo
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "S608"]
-"migrations/**" = ["S608"]
+"migrations/**" = ["S608", "E501"]  # SQL legible en una línea
 
 [tool.mypy]
 python_version = "3.12"
@@ -78,6 +79,13 @@ forbidden_modules = ["fastapi", "sqlalchemy", "psycopg", "structlog", "pydantic"
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "Los módulos de dominio son independientes entre sí (salvo dependencias declaradas)"
-type = "independence"
-modules = ["app.modules.identity", "app.modules.audit"]
+name = "Dependencias entre módulos solo hacia abajo: negocios -> identidad -> auditoría"
+type = "layers"
+layers = ["app.modules.businesses", "app.modules.identity", "app.modules.audit"]
+
+[[tool.importlinter.contracts]]
+name = "Los módulos de dominio no dependen de la capa HTTP compartida salvo sus propios routers"
+type = "forbidden"
+source_modules = ["app.modules.identity.service", "app.modules.businesses.service", "app.modules.audit"]
+forbidden_modules = ["app.api", "app.main", "fastapi"]
+allow_indirect_imports = true
