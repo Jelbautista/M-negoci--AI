@@ -5,6 +5,55 @@ problemas encontrados. Nunca se registra un resultado que no se haya ejecutado.
 
 ---
 
+## 2026-12-04 — Fase 2, incremento 2.1: dinero compartido, migración 0003 y servidor de sincronización
+
+Rama `fase-2/nucleo-sync` (parte de `fase-1/incremento-2`). Backlog: F2-01, F2-03 y la parte de
+servidor de F2-04, F2-05, F2-06 y F2-13.
+
+### Trabajo completado
+
+- **Vectores de dinero** (`shared/money_vectors.json`, 260 casos con bordes de redondeo, cantidades
+  fraccionarias, descuentos y tasa cero). La implementación en Dart (`lib/core/money.dart`) y la de
+  Python los reproducen exactamente.
+- **Migración 0003**: catálogo, inventario, clientes, caja, ventas, cobros y tablas de sincronización,
+  copiadas del borrador validado, con RLS y sin `DELETE` para la aplicación.
+- **Servidor de sincronización** (`POST /v1/sync/push`, `GET /v1/sync/changes`):
+  - una transacción por operación, con bloqueo por dispositivo;
+  - idempotencia por `op_id` y hash del contenido;
+  - detección de `device_seq` repetido;
+  - permisos por operación y validaciones dentro de un *savepoint*;
+  - los rechazos se recuerdan, para que un reenvío obtenga la misma respuesta.
+- **Operaciones**: `product.upsert` (con stock inicial y conflictos por campo: precio por rango de rol,
+  resto por fecha), `sale.complete` (recalcula cada línea y exige coincidencia exacta; nunca rechaza
+  por stock; aviso de precio distinto; fiado con cliente) e `inventory.adjust` (delta con motivo).
+- **Pull** con cursor y paginación; la vendedora no recibe costos ni ventas ajenas.
+
+### Evidencia
+
+| Verificación | Resultado real |
+|---|---|
+| API: ruff, formato, mypy estricto (48 archivos), import-linter | Sin errores; 4/4 contratos (capas: sync > ventas > catálogo > inventario\\|clientes > negocios > identidad > auditoría) |
+| API: pytest con PostgreSQL 16.15 | **121 passed** (18 de sincronización, 8 de restricciones de ventas portadas de la Fase 0, 1 de vectores) |
+| Mutaciones (sin idempotencia / sin recálculo de líneas / precio con "última escritura gana") | Fallaron 4, 1 y 1 pruebas respectivamente; código restaurado |
+| Mini caos: 2 dispositivos, lotes reenviados 1–3 veces y desordenados | Cada venta existe una sola vez; stock = kardex = inicial − vendido |
+| App: `flutter test` | **29 passed**, 2 omitidas (incluye los vectores de dinero en Dart) |
+| `tools/e2e_api_contract.sh` / `check_schema.sh` | 2 passed / 41/41 |
+| CI del PR #2 (incremento 2) | **6/6 en verde, incluido el APK de depuración de Android** |
+
+### Problemas encontrados
+
+1. El inventario dependía del catálogo y el catálogo del inventario (stock inicial): se cortó la
+   dependencia del inventario con una consulta SQL directa, respetando las capas.
+2. Una de las mutaciones no se aplicó en el primer intento (sangría incorrecta en el patrón de
+   `sed`), y por eso "sobrevivió". Se repitió con el patrón correcto y la prueba falló, como debía.
+
+### Pendiente en la Fase 2
+
+App: catálogo local, venta rápida con cobro y motor de sincronización (incremento 2.2). Después:
+compras, conteos, fiado, anulaciones, caja y gastos (2.3), y la batería de caos completa (2.4).
+
+---
+
 ## 2026-12-04 — Fase 1, incremento 2: autenticación, permisos, negocios y app Flutter
 
 Rama `fase-1/incremento-2` (parte de `fase-1/fundamentos`, PR #1 aún sin merge). Backlog: F1-06 a

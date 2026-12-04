@@ -47,7 +47,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "DTZ", "RUF", "SIM", "PT"]
 ignore = ["RUF001", "RUF002", "RUF003"]  # textos en español con tildes y signos
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106", "S608"]
+"tests/**" = ["S101", "S105", "S106", "S311", "S608", "E501", "PT012"]  # SQL largo; aleatorio con semilla; raises con restricciones diferidas
 "migrations/**" = ["S608", "E501"]  # SQL legible en una línea
 
 [tool.mypy]
@@ -79,13 +79,24 @@ forbidden_modules = ["fastapi", "sqlalchemy", "psycopg", "structlog", "pydantic"
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "Dependencias entre módulos solo hacia abajo: negocios -> identidad -> auditoría"
+name = "Dependencias entre módulos solo hacia abajo (sync > ventas > catálogo > inventario|clientes > negocios > identidad > auditoría)"
 type = "layers"
-layers = ["app.modules.businesses", "app.modules.identity", "app.modules.audit"]
+layers = [
+  "app.modules.sync",
+  "app.modules.sales",
+  "app.modules.catalog",
+  "app.modules.inventory | app.modules.customers",
+  "app.modules.businesses",
+  "app.modules.identity",
+  "app.modules.audit",
+]
 
 [[tool.importlinter.contracts]]
 name = "Los módulos de dominio no dependen de la capa HTTP compartida salvo sus propios routers"
 type = "forbidden"
-source_modules = ["app.modules.identity.service", "app.modules.businesses.service", "app.modules.audit"]
+source_modules = [
+  "app.modules.identity.service", "app.modules.businesses.service", "app.modules.audit",
+  "app.modules.catalog.service", "app.modules.inventory.service", "app.modules.sales.service", "app.modules.sync.service",
+]
 forbidden_modules = ["app.api", "app.main", "fastapi"]
 allow_indirect_imports = true

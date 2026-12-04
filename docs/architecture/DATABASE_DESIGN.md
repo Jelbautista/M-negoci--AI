@@ -11,6 +11,13 @@ Versión 0.1 · Fase 0
 - **Migrado hasta ahora** (`services/api/migrations/versions/0001_identidad_negocios.py`): `users`,
   `roles`, `businesses`, `establishments`, `memberships`, `devices` y `audit_logs`, con RLS en las
   tablas de negocio y permisos del rol de aplicación sin `DELETE`.
+- `0002_autenticacion_invitaciones.py`: `otp_challenges`, `refresh_tokens`, `business_invitations` y las
+  funciones `user_memberships` y `find_open_invitation` (ADR-010).
+- `0003_ventas_inventario_sync.py`: `categories`, `products`, `product_variants`, `inventory_movements`,
+  `stock_levels`, `customers`, `cash_sessions`, `sales`, `sale_items`, `payments`, `sync_events` y
+  `sync_changes`, copiadas del borrador, más `products.changed_at`, `product_variants.price_changed_at` y
+  `price_changed_rank` para resolver conflictos de edición (SYNC_STRATEGY §5.4).
+- Pendientes de migrar: compras, gastos, facturación, dashboard, planes y suscripciones.
 
 ## 1. Principios
 

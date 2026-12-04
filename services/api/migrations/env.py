@@ -8,7 +8,12 @@ from sqlalchemy import create_engine, pool
 from app.core.db import Base
 from app.modules.audit import models as _audit  # noqa: F401  (registra tablas en Base.metadata)
 from app.modules.businesses import models as _businesses  # noqa: F401
+from app.modules.catalog import models as _catalog  # noqa: F401
+from app.modules.customers import models as _customers  # noqa: F401
 from app.modules.identity import models as _identity  # noqa: F401
+from app.modules.inventory import models as _inventory  # noqa: F401
+from app.modules.sales import models as _sales  # noqa: F401
+from app.modules.sync import models as _sync  # noqa: F401
 
 config = context.config
 target_metadata = Base.metadata

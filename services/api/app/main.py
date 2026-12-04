@@ -14,6 +14,7 @@ from app.core.logging import configure_logging
 from app.modules.businesses import api as businesses_api
 from app.modules.identity import api as identity_api
 from app.modules.identity import dev_api
+from app.modules.sync import api as sync_api
 
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9_\-]{8,64}$")
 
@@ -40,6 +41,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(identity_api.router)
     app.include_router(businesses_api.router)
+    app.include_router(sync_api.router)
     if settings.deploy_env in ("local", "test"):
         app.include_router(dev_api.router)
     return app
