@@ -8,7 +8,7 @@ import 'package:minegocio/data/api/models.dart';
 import 'package:minegocio/data/auth/secret_store.dart';
 import 'package:minegocio/data/db/database.dart';
 import 'package:minegocio/features/auth/application/session_controller.dart';
-import 'package:minegocio/features/home/home_screen.dart';
+import 'package:minegocio/features/sell/application/sell_providers.dart';
 
 import 'fakes.dart';
 
@@ -30,9 +30,8 @@ void main() {
           secretStoreProvider.overrideWithValue(store),
           databaseProvider.overrideWithValue(db),
           authApiProvider.overrideWithValue(api),
-          // Los streams de Drift no avanzan bajo el reloj simulado de testWidgets (la prueba se
-          // cuelga); el contador real se prueba con la base en outbox_test.dart.
-          unsyncedCountProvider.overrideWith((ref) => Stream.value(0)),
+          syncGatewayProvider.overrideWithValue(FakeGateway()),
+          autoSyncProvider.overrideWithValue(false),
         ],
         child: const MiNegocioApp(),
       ),
@@ -182,6 +181,7 @@ void main() {
     await pumpApp(tester, api);
     await enter(tester, 'unlock_field', '2580');
     await tap(tester, 'unlock_submit');
+    await tap(tester, 'nav_more');
     await tap(tester, 'sign_out');
     expect(find.text('Dime qué vendes y te ayudo a organizarlo'), findsOneWidget);
     expect(await store.read(SecretKeys.pinHash), isNull);

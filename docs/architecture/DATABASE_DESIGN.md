@@ -149,9 +149,9 @@ El dispositivo replica el subconjunto del negocio activo con tipos adaptados:
 | Concepto | PostgreSQL | SQLite (Drift) |
 |---|---|---|
 | uuid | `uuid` | `TEXT` (36) |
-| Dinero | `numeric(14,2)` | `INTEGER` en céntimos (`total_cents`) |
-| Precio/costo unitario | `numeric(14,4)` | `INTEGER` escala 4 (`unit_price_e4`) |
-| Cantidad | `numeric(14,3)` | `INTEGER` escala 3 (`qty_e3`) |
+| Dinero | `numeric(14,2)` | `TEXT` decimal canónico (`"10.00"`), *enmendado por ADR-011* (antes: `INTEGER` en céntimos) |
+| Precio/costo unitario | `numeric(14,4)` | `TEXT` decimal (`"2.5000"`), ADR-011 |
+| Cantidad | `numeric(14,3)` | `TEXT` decimal (`"1.000"`), ADR-011 |
 | Fechas | `timestamptz` | `INTEGER` epoch ms UTC |
 | jsonb | `jsonb` | `TEXT` JSON |
 

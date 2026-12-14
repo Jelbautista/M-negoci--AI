@@ -5,9 +5,10 @@
 Plataforma de gestión comercial *offline-first* para microempresas y pequeños negocios del Perú:
 ventas, compras, inventario, cobros, comprobantes electrónicos y resultados, desde un celular Android.
 
-**Estado actual: Fase 1 (Fundamentos), incremento 2 completado.** Se puede crear una cuenta con el
-celular, crear el negocio, invitar a la ayudante y entrar a la app con PIN (también sin conexión).
-Todavía no hay ventas ni productos: eso es la Fase 2. Avance detallado en
+**Estado actual: Fase 2 (MVP comercial), incremento 2.2 completado.** La app ya vende: alta rápida de
+productos, venta en 3 toques con efectivo (vuelto), Yape o Plin, **con o sin internet**, y
+sincronización automática entre celulares del mismo negocio. Faltan compras, conteos, fiado,
+anulaciones, caja y gastos (incremento 2.3). Avance detallado en
 [docs/PROGRESS.md](docs/PROGRESS.md).
 
 > Historia del repositorio: la Fase 0 se escribió en `hanna-mia/minegocio-ai/` y se trasladó aquí

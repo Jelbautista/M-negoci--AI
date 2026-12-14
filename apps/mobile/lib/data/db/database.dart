@@ -44,6 +44,86 @@ class AppState extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
+/// Catálogo local (réplica del servidor + altas hechas en este celular).
+/// Importes y cantidades se guardan como TEXTO decimal exacto ("2.5000"): nunca `double` (ADR-003, ADR-011).
+class LocalProducts extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  BoolColumn get tracksStock => boolean().withDefault(const Constant(true))();
+  BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
+  TextColumn get igvAffectationCode => text().withDefault(const Constant('10'))();
+  IntColumn get version =>
+      integer().withDefault(const Constant(0))(); // 0 = aún no confirmado por el servidor
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class LocalVariants extends Table {
+  TextColumn get id => text()();
+  TextColumn get productId => text().references(LocalProducts, #id)();
+  TextColumn get name => text().nullable()();
+  TextColumn get barcode => text().nullable()();
+  TextColumn get salePrice => text()();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Stock por variante (local principal). El servidor manda el valor consolidado al sincronizar.
+class LocalStock extends Table {
+  TextColumn get variantId => text()();
+  TextColumn get quantity => text()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {variantId};
+}
+
+class LocalSales extends Table {
+  TextColumn get id => text()();
+  TextColumn get localNumber => text()();
+  IntColumn get occurredAt => integer()();
+  TextColumn get subtotal => text()();
+  TextColumn get taxTotal => text()();
+  TextColumn get total => text()();
+  TextColumn get status => text().withDefault(const Constant('completed'))();
+  BoolColumn get fromThisDevice => boolean().withDefault(const Constant(true))();
+  BoolColumn get synced => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class LocalSaleItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get saleId => text().references(LocalSales, #id)();
+  IntColumn get lineNo => integer()();
+  TextColumn get variantId => text()();
+  TextColumn get description => text()();
+  TextColumn get quantity => text()();
+  TextColumn get unitPrice => text()();
+  TextColumn get lineTotal => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class LocalPayments extends Table {
+  TextColumn get id => text()();
+  TextColumn get saleId => text().references(LocalSales, #id)();
+  TextColumn get method => text()();
+  TextColumn get amount => text()();
+  TextColumn get tendered => text().nullable()();
+  TextColumn get reference => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 abstract final class OpStatus {
   static const pending = 'pending';
   static const sending = 'sending';
@@ -51,12 +131,45 @@ abstract final class OpStatus {
   static const rejected = 'rejected';
 }
 
-@DriftDatabase(tables: [Outbox, LocalCounters, AppState])
+@DriftDatabase(
+  tables: [
+    Outbox,
+    LocalCounters,
+    AppState,
+    LocalProducts,
+    LocalVariants,
+    LocalStock,
+    LocalSales,
+    LocalSaleItems,
+    LocalPayments,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        // v2: catálogo, stock y ventas locales (Fase 2, incremento 2.2).
+        for (final TableInfo<Table, dynamic> table in [
+          localProducts,
+          localVariants,
+          localStock,
+          localSales,
+          localSaleItems,
+          localPayments,
+        ]) {
+          await m.createTable(table);
+        }
+      }
+    },
+    beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),
+  );
 
   static const _deviceSeq = 'device_seq';
 
@@ -110,6 +223,9 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  /// Siguiente valor de un contador local (dentro de la transacción que lo llame).
+  Future<int> nextCounter(String name) => _nextCounter(name);
+
   Future<int> _nextCounter(String name) async {
     final current = await (select(localCounters)..where((c) => c.name.equals(name))).getSingleOrNull();
     final next = (current?.value ?? 0) + 1;
@@ -125,6 +241,17 @@ class AppDatabase extends _$AppDatabase {
           ..limit(limit))
         .get();
   }
+
+  Future<int> unsyncedCount() async {
+    final count = outbox.opId.count();
+    final query = selectOnly(outbox)
+      ..addColumns([count])
+      ..where(outbox.status.isIn([OpStatus.pending, OpStatus.sending]));
+    return (await query.getSingle()).read(count) ?? 0;
+  }
+
+  Future<List<OutboxOp>> rejectedOps() =>
+      (select(outbox)..where((o) => o.status.equals(OpStatus.rejected))).get();
 
   Stream<int> watchUnsyncedCount() {
     final count = outbox.opId.count();

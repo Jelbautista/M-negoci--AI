@@ -4,11 +4,16 @@ App Android *offline-first* del comerciante. Arquitectura en
 [docs/architecture/SYSTEM_ARCHITECTURE.md](../../docs/architecture/SYSTEM_ARCHITECTURE.md) §4 y
 decisiones en [ADR-010](../../docs/decisions/ADR-010.md).
 
-## Qué hace hoy (Fase 1, incremento 2)
+## Qué hace hoy (Fase 2, incremento 2.2)
 
-Primer uso completo: celular → código → nombre → rubro y nombre del negocio → PIN → inicio.
-Después del primer ingreso, la app abre **sin conexión** con el PIN local. Base local cifrada con
-cola de operaciones pendientes (`outbox`) lista para el motor de sincronización de la Fase 2.
+- Primer uso: celular → código → nombre → rubro y nombre del negocio → PIN → inicio. Después abre
+  **sin conexión** con el PIN local.
+- **Vender**: grilla de productos (favoritos primero), carrito y cobro en 3 toques (efectivo exacto),
+  o "me pagó con…" con vuelto, Yape o Plin (n.° de operación). Funciona sin internet.
+- **Productos**: alta rápida (nombre y precio; stock opcional). Solo dueño o administrador.
+- **Más**: cuánto vendiste hoy, estado de sincronización y "Sincronizar ahora".
+- **Sincronización** (ADR-011): la cola se envía 2 s después de cada venta, cada minuto y a mano; se
+  reciben el catálogo, el stock consolidado y las ventas de otros celulares.
 
 ## Comandos
 
@@ -37,10 +42,13 @@ lib/
   data/
     api/       cliente HTTP (renueva el token vencido una vez), modelos del contrato
     auth/      almacén de secretos (Keystore): tokens, id de instalación, PIN, clave de la base
-    db/        Drift: outbox, contadores, estado; apertura cifrada (sqlite3mc)
+    db/        Drift (esquema v2): outbox, catálogo, stock, ventas, cobros; apertura cifrada (sqlite3mc)
+    sync/      motor de sincronización (push, pull, backoff)
+    catalog_repository.dart, sales_repository.dart   casos de uso (dato + operación en una transacción)
   features/
     auth/      controlador de sesión (Riverpod) y pantallas del primer uso
-    home/      inicio provisional
+    sell/      venta rápida, cobro, productos (estado en sell_providers.dart)
+    home/      pestañas Vender · Productos · Más e indicador de sincronización
 test/
   integration/ contrato con la API real (se omite sin MINEGOCIO_E2E_API)
 ```

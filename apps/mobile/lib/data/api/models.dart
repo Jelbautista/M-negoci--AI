@@ -117,6 +117,7 @@ class BusinessSession {
     required this.businessName,
     required this.roleCode,
     required this.deviceCode,
+    this.deviceId,
   });
 
   factory BusinessSession.fromJson(Map<String, dynamic> j) {
@@ -127,6 +128,7 @@ class BusinessSession {
       businessName: business['name'] as String,
       roleCode: j['role_code'] as String,
       deviceCode: device['device_code'] as int,
+      deviceId: device['id'] as String?,
     );
   }
 
@@ -134,4 +136,5 @@ class BusinessSession {
   final String businessName;
   final String roleCode;
   final int deviceCode;
+  final String? deviceId; // id del dispositivo dentro del negocio (devices.id)
 }
