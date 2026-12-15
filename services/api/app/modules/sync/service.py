@@ -33,8 +33,11 @@ from app.core.errors import AppError
 from app.core.oplog import OpContext
 from app.modules.businesses.models import Device
 from app.modules.catalog import service as catalog
+from app.modules.customers import service as customers
+from app.modules.finance import service as finance
 from app.modules.identity.permissions import has_permission
 from app.modules.inventory import service as inventory
+from app.modules.purchasing import service as purchasing
 from app.modules.sales import service as sales
 from app.modules.sales.models import Sale
 from app.modules.sync.models import SyncChange, SyncEvent
@@ -55,8 +58,29 @@ class OpSpec:
 OPS: dict[str, OpSpec] = {
     "product.upsert": OpSpec("product", "catalog.write", catalog.upsert_product, ("product", "id")),
     "sale.complete": OpSpec("sale", "sales.create", sales.complete_sale, ("id",)),
+    # La vendedora puede pedir la anulación; el servicio exige sales.void o un PIN que lo autorice.
+    "sale.void": OpSpec("sale", "sales.create", sales.void_sale, ("id",)),
+    "payment.record": OpSpec("payment", "payments.create", sales.record_payment, ("id",)),
+    "payment.void": OpSpec("payment", "payments.void", sales.void_payment, ("id",)),
+    "customer.upsert": OpSpec("customer", "customers.create", customers.upsert_customer, ("id",)),
     "inventory.adjust": OpSpec("inventory_movement", "inventory.adjust", inventory.adjust, ("id",)),
+    "inventory.count": OpSpec("inventory_movement", "inventory.count", inventory.count, ("id",)),
+    "supplier.upsert": OpSpec("supplier", "purchases.write", purchasing.upsert_supplier, ("id",)),
+    "purchase.receive": OpSpec("purchase", "purchases.write", purchasing.receive_purchase, ("id",)),
+    "purchase.void": OpSpec("purchase", "purchases.write", purchasing.void_purchase, ("id",)),
+    "cash.open": OpSpec("cash_session", "cash.operate", finance.open_cash, ("id",)),
+    "cash.close": OpSpec("cash_session", "cash.operate", finance.close_cash, ("id",)),
+    "expense.record": OpSpec("expense", "expenses.write", finance.record_expense, ("id",)),
+    "expense.void": OpSpec("expense", "expenses.write", finance.void_expense, ("id",)),
 }
+
+
+def stored_payload(op_type: str, payload: dict[str, Any]) -> dict[str, Any]:
+    """Copia para ``sync_events`` sin secretos: el PIN de autorización nunca se guarda (TH-09)."""
+    auth = payload.get("authorization")
+    if isinstance(auth, dict) and "pin" in auth:
+        return {**payload, "authorization": {**auth, "pin": "***"}}
+    return payload
 
 
 @dataclass(frozen=True)
@@ -179,7 +203,7 @@ async def _apply_one(
                 op_type=op.op_type,
                 entity_type=op.entity_type,
                 entity_id=op.entity_id,
-                payload=op.payload,
+                payload=stored_payload(op.op_type, op.payload),
                 payload_hash=phash,
                 status=status,
                 result=result,
@@ -274,6 +298,22 @@ async def changes_since(member: Member, device_id: UUID, since: int, limit: int)
                     "variant_id": str(change.entity_id),
                     "levels": await inventory.stock_view(session, change.entity_id),
                 }
+            elif change.entity_type == "customer":
+                data = await sales.customer_view(session, change.entity_id)
+            elif change.entity_type == "supplier":
+                data = await purchasing.supplier_view(session, change.entity_id)
+            elif change.entity_type == "purchase":
+                if not has_permission(member.permissions, "purchases.read"):
+                    continue
+                data = await purchasing.purchase_view(session, change.entity_id)
+            elif change.entity_type == "expense":
+                if not has_permission(member.permissions, "expenses.read"):
+                    continue
+                data = await finance.expense_view(session, change.entity_id)
+            elif change.entity_type == "cash_session":
+                data = await finance.cash_session_view(session, change.entity_id)
+                if data is None or (data["device_id"] != str(device_id) and not include_costs):
+                    continue
             elif change.entity_type == "sale":
                 sale = await session.get(Sale, change.entity_id)
                 if sale is None or (not sees_all_sales and sale.created_by != member.user_id):
