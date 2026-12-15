@@ -46,6 +46,10 @@ class HttpAuthApi implements AuthApi {
 
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
+  /// Petición autenticada genérica (la usa el cliente de sincronización). Renueva el token si venció.
+  Future<Map<String, dynamic>?> request(String method, String path, {Object? body}) =>
+      _send(method, path, body: body);
+
   Future<Map<String, dynamic>?> _send(
     String method,
     String path, {

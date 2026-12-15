@@ -1,6 +1,7 @@
 import 'package:minegocio/data/api/auth_api.dart';
 import 'package:minegocio/data/api/models.dart';
 import 'package:minegocio/data/auth/secret_store.dart';
+import 'package:minegocio/data/sync/sync_engine.dart';
 
 /// API simulada con el mismo comportamiento observable que el servidor para el primer uso.
 class FakeAuthApi implements AuthApi {
@@ -105,5 +106,52 @@ class FakeAuthApi implements AuthApi {
     await store.delete(SecretKeys.refreshToken);
     await store.delete('active_business_id');
     _activeBusiness = null;
+  }
+}
+
+/// Servidor simulado: idempotente por op_id, como el real (SYNC_STRATEGY §4).
+class FakeGateway implements SyncGateway {
+  final Map<String, Map<String, dynamic>> seen = {};
+  final List<Map<String, dynamic>> changeLog = [];
+  bool offline = false;
+  bool loseResponse = false; // aplica pero la respuesta "se pierde"
+  Set<String> rejectTypes = {};
+  int pushCalls = 0;
+
+  @override
+  Future<List<Map<String, dynamic>>> push(List<Map<String, dynamic>> operations) async {
+    pushCalls++;
+    if (offline) throw ApiException.network();
+    final results = <Map<String, dynamic>>[];
+    for (final op in operations) {
+      final id = op['op_id'] as String;
+      if (seen.containsKey(id)) {
+        results.add({'op_id': id, 'status': 'duplicate', 'result': seen[id]});
+        continue;
+      }
+      if (rejectTypes.contains(op['op_type'])) {
+        results.add({
+          'op_id': id,
+          'status': 'rejected',
+          'error': {'code': 'validation.invalid'},
+        });
+        continue;
+      }
+      seen[id] = {'ok': true};
+      results.add({'op_id': id, 'status': 'applied', 'result': seen[id]});
+    }
+    if (loseResponse) {
+      loseResponse = false;
+      throw ApiException.network();
+    }
+    return results;
+  }
+
+  @override
+  Future<Map<String, dynamic>> changes(int since, {int limit = 500}) async {
+    if (offline) throw ApiException.network();
+    final page = changeLog.where((c) => (c['seq'] as int) > since).take(limit).toList();
+    final next = page.isEmpty ? since : page.last['seq'] as int;
+    return {'changes': page, 'next_since': next, 'has_more': changeLog.any((c) => (c['seq'] as int) > next)};
   }
 }

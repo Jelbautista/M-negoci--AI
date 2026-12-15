@@ -94,6 +94,12 @@ alta y edición con conflictos por campo; falta la app) · F2-05 ◐ (servidor: 
 y fiado; falta la app) · F2-06 ◐ (kardex, ajustes y stock negativo; faltan conteo y alertas) ·
 F2-13 ◐ (mini batería de caos en el servidor: reenvíos y desorden con 2 dispositivos).
 
+**Estado al 2026-12-14 (incremento 2.2, app)**: F2-02 ◐ (motor de sincronización: push por lotes,
+backoff, recuperación, pull con cursor; falta segundo plano con WorkManager y pantalla "Requiere
+atención") · F2-04 ✔ alta rápida y catálogo local (variantes y escáner, pendientes) · F2-05 ✔ venta
+rápida en 3 toques con efectivo exacto, vuelto, Yape, Plin y pago mixto (fiado, en 2.3) · contrato
+app ⇄ API de sincronización probado con 2 dispositivos.
+
 **Criterio de salida**: piloto interno con 2 dispositivos durante 5 días de uso real o simulado; 0
 duplicados y 0 pérdidas en la batería de caos; invariantes de stock y saldo verificados.
 

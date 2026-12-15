@@ -5,6 +5,60 @@ problemas encontrados. Nunca se registra un resultado que no se haya ejecutado.
 
 ---
 
+## 2026-12-14 — Fase 2, incremento 2.2: la app vende y sincroniza
+
+Rama `fase-2/app-venta` (parte de `fase-2/nucleo-sync`; PR #1–#3 aún sin merge). Backlog: F2-02,
+F2-04 y F2-05 en la app. Decisiones en [ADR-011](decisions/ADR-011.md).
+
+### Trabajo completado
+
+- **Esquema local v2** (Drift): catálogo, variantes, stock, ventas, líneas y cobros, con migración
+  desde v1 que conserva la cola y el estado.
+- **Casos de uso**:
+  - *Crear producto* y *completar venta* escriben el dato y su operación en una transacción.
+  - La venta calcula con `money.dart` (los mismos vectores que el servidor), numera
+    `D###-######`, descuenta el stock local (puede quedar negativo) y admite pago mixto.
+- **Motor de sincronización**:
+  - envío por lotes en orden, con confirmación, rechazo visible o reintento por operación;
+  - backoff exponencial con *jitter* y recuperación tras un cierre abrupto;
+  - recepción con cursor solo si el envío terminó bien.
+- **Pantallas** (pestañas Vender, Productos y Más):
+  - venta rápida en 3 toques, "me pagó con…" con vuelto, Yape o Plin con n.° de operación;
+  - alta rápida de productos (solo dueño o administrador);
+  - resumen de hoy e indicador de sincronización siempre visible.
+
+### Evidencia
+
+| Verificación | Resultado real |
+|---|---|
+| App: `flutter analyze` estricto / `dart format` | Sin problemas / sin cambios |
+| App: `flutter test` | **53 passed**, 3 omitidas (las de integración, sin API) |
+| Venta rápida (prueba de widgets, sin internet) | **3 toques** desde el producto hasta la venta registrada (meta O2) |
+| Letra al 200 % en pantalla de 360 px | Venta completa sin desbordes (RNF-11) |
+| Migración local v1 → v2 | Cola y estado conservados; la secuencia sigue sin huecos |
+| Motor: sin red, respuesta perdida, cierre abrupto, rechazos | Nada se pierde ni se duplica; el backoff se respeta |
+| **Contrato app ⇄ API real** (`tools/e2e_api_contract.sh`) | **3 passed**: dos celulares venden y sincronizan; el servidor acepta los importes calculados por la app; stock consolidado −1 en ambos; sin duplicados |
+| API: lint, mypy, import-linter, pytest | Sin errores; 4/4 contratos; **121 passed** |
+| Docs / esquema de Fase 0 | 14/14 obligatorios, 136 enlaces / 41/41 |
+
+### Problemas encontrados y corregidos
+
+1. **Desborde real en la tarjeta del producto**: el precio y el stock no cabían en una fila. Lo
+   detectó la prueba de widgets.
+2. **Desbordes con letra al 200 %**: en la grilla de venta (altura fija), en la fila de producto
+   (precio a la derecha) y en la tarjeta de sincronización. Ahora la grilla escala con la letra y
+   las filas usan columnas.
+3. El analizador de Dart interpretó `zero ? [...]` como un acceso por índice con null-safety: se
+   reescribió con `if`/`else`.
+4. Se eliminó lógica muerta en el motor (`applyStock` nunca llegaba como `false`).
+
+### No verificado en este entorno
+
+- Uso en un Android físico o emulador (no hay SDK de Android aquí; la CI compila el APK).
+- Sincronización en segundo plano con la app cerrada (no implementada todavía).
+
+---
+
 ## 2026-12-04 — Fase 2, incremento 2.1: dinero compartido, migración 0003 y servidor de sincronización
 
 Rama `fase-2/nucleo-sync` (parte de `fase-1/incremento-2`). Backlog: F2-01, F2-03 y la parte de

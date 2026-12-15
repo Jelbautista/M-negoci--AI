@@ -234,6 +234,7 @@ class SessionController extends Notifier<SessionState> {
     await _db.setState('business_name', session.businessName);
     await _db.setState('role_code', session.roleCode);
     await _db.setState('device_code', session.deviceCode.toString());
+    if (session.deviceId != null) await _db.setState('device_id', session.deviceId!);
     final hasPin = await _store.read(SecretKeys.pinHash) != null;
     state = state.copyWith(
       stage: hasPin ? SessionStage.ready : SessionStage.createPin,
