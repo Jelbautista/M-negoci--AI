@@ -93,6 +93,7 @@ class LocalSales extends Table {
   TextColumn get status => text().withDefault(const Constant('completed'))();
   BoolColumn get fromThisDevice => boolean().withDefault(const Constant(true))();
   BoolColumn get synced => boolean().withDefault(const Constant(false))();
+  TextColumn get customerId => text().nullable()(); // v3: venta al fiado
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -124,6 +125,76 @@ class LocalPayments extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Clientes (v3). `balance` = lo que debe; el servidor manda el saldo consolidado al sincronizar.
+class LocalCustomers extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get docType => text().withDefault(const Constant('NONE'))();
+  TextColumn get docNumber => text().nullable()();
+  TextColumn get phone => text().nullable()();
+  TextColumn get balance => text().withDefault(const Constant('0.00'))();
+  BoolColumn get confirmed => boolean().withDefault(const Constant(false))();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Abonos a la cuenta de un cliente (v3), hechos en este celular.
+class LocalAccountPayments extends Table {
+  TextColumn get id => text()();
+  TextColumn get customerId => text()();
+  TextColumn get method => text()();
+  TextColumn get amount => text()();
+  IntColumn get occurredAt => integer()();
+  TextColumn get status => text().withDefault(const Constant('confirmed'))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Turnos de caja (v3).
+class LocalCashSessions extends Table {
+  TextColumn get id => text()();
+  TextColumn get status => text().withDefault(const Constant('open'))();
+  IntColumn get openedAt => integer()();
+  TextColumn get openingAmount => text()();
+  IntColumn get closedAt => integer().nullable()();
+  TextColumn get expectedCash => text().nullable()();
+  TextColumn get countedCash => text().nullable()();
+  BoolColumn get fromThisDevice => boolean().withDefault(const Constant(true))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Compras recibidas en este celular (v3): para el cuadre de caja y el historial.
+class LocalPurchases extends Table {
+  TextColumn get id => text()();
+  IntColumn get occurredAt => integer()();
+  TextColumn get total => text()();
+  TextColumn get paymentStatus => text()(); // paid / pending
+  TextColumn get paymentMethod => text().nullable()();
+  TextColumn get status => text().withDefault(const Constant('received'))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Gastos del negocio (v3).
+class LocalExpenses extends Table {
+  TextColumn get id => text()();
+  TextColumn get category => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get amount => text()();
+  TextColumn get paymentMethod => text()();
+  IntColumn get occurredAt => integer()();
+  TextColumn get status => text().withDefault(const Constant('recorded'))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 abstract final class OpStatus {
   static const pending = 'pending';
   static const sending = 'sending';
@@ -142,13 +213,18 @@ abstract final class OpStatus {
     LocalSales,
     LocalSaleItems,
     LocalPayments,
+    LocalCustomers,
+    LocalAccountPayments,
+    LocalCashSessions,
+    LocalPurchases,
+    LocalExpenses,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -163,6 +239,20 @@ class AppDatabase extends _$AppDatabase {
           localSales,
           localSaleItems,
           localPayments,
+        ]) {
+          await m.createTable(table);
+        }
+      }
+      if (from < 3) {
+        // v3: clientes y fiado, abonos, caja y gastos (Fase 2, incremento 2.3).
+        // Si venimos de v1, local_sales ya se creó arriba con la columna nueva.
+        if (from >= 2) await m.addColumn(localSales, localSales.customerId);
+        for (final TableInfo<Table, dynamic> table in [
+          localCustomers,
+          localAccountPayments,
+          localCashSessions,
+          localPurchases,
+          localExpenses,
         ]) {
           await m.createTable(table);
         }

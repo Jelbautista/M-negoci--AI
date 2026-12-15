@@ -5,6 +5,7 @@ import '../api/auth_api.dart';
 import '../api/models.dart';
 import '../catalog_repository.dart';
 import '../db/database.dart';
+import '../operations_repository.dart';
 import '../sales_repository.dart';
 
 /// Transporte de sincronización (abstracto para probar el motor sin red).
@@ -67,6 +68,8 @@ class SyncEngine {
   SyncEngine({required this.db, required this.gateway, Random? random, DateTime Function()? clock})
     : _catalog = CatalogRepository(db),
       _sales = SalesRepository(db),
+      _customers = CustomerRepository(db),
+      _cash = CashRepository(db),
       _random = random ?? Random(),
       _clock = clock ?? DateTime.now;
 
@@ -74,6 +77,8 @@ class SyncEngine {
   final SyncGateway gateway;
   final CatalogRepository _catalog;
   final SalesRepository _sales;
+  final CustomerRepository _customers;
+  final CashRepository _cash;
   final Random _random;
   final DateTime Function() _clock;
 
@@ -139,14 +144,14 @@ class SyncEngine {
             final error = r!['error'];
             if (status == 'duplicate' && error != null) {
               // Reenvío de algo que el servidor ya había rechazado: sigue rechazado.
-              await db.markStatus([op.opId], OpStatus.rejected, error: jsonEncode(error));
+              await _reject(op, error);
               report.rejected++;
             } else {
               await db.markStatus([op.opId], OpStatus.acked);
               report.accepted++;
             }
           case 'rejected':
-            await db.markStatus([op.opId], OpStatus.rejected, error: jsonEncode(r!['error']));
+            await _reject(op, r!['error']);
             report.rejected++;
           default: // 'retry' o sin respuesta para esa operación
             await db.markStatus([op.opId], OpStatus.pending, error: 'retry');
@@ -158,6 +163,20 @@ class SyncEngine {
         return;
       }
     }
+  }
+
+  /// Marca la operación como rechazada y deshace su efecto local cuando el celular se adelantó
+  /// (anulación con PIN incorrecto, abono mayor que la deuda real…). El servidor manda.
+  Future<void> _reject(OutboxOp op, Object? error) async {
+    await db.transaction(() async {
+      await db.markStatus([op.opId], OpStatus.rejected, error: jsonEncode(error));
+      switch (op.opType) {
+        case 'sale.void':
+          await _sales.revertVoid(op.entityId);
+        case 'payment.record':
+          await _customers.revertPayment(op.entityId);
+      }
+    });
   }
 
   void _fail(SyncReport report, String code) {
@@ -210,6 +229,12 @@ class SyncEngine {
               }
             case 'sale':
               await _sales.applyServerSale(data, fromThisDevice: data['device_id'] == myDevice);
+            case 'customer':
+              await _customers.applyServerCustomer(data);
+            case 'cash_session':
+              await _cash.applyServerCash(data, fromThisDevice: data['device_id'] == myDevice);
+            case 'expense':
+              await _cash.applyServerExpense(data);
           }
         }
         await db.setState(_cursorKey, '$next');

@@ -156,9 +156,9 @@ Respuesta `200` (siempre por operación, aunque algunas fallen):
 `410 sync.resync_required` → `GET /sync/snapshot` (catálogo, stock, clientes con saldo,
 configuración), paginado.
 
-### 5.3 Estado de implementación (Fase 2, incremento 2.1)
+### 5.3 Estado de implementación (Fase 2, incrementos 2.1 y 2.3)
 
-Implementado y probado (`services/api/tests/test_sync_api.py`): `POST /sync/push` y
+Implementado y probado (`services/api/tests/test_sync_api.py`, `test_operations_api.py`): `POST /sync/push` y
 `GET /sync/changes` (acceso: miembro activo; cada operación verifica además su permiso).
 
 | `op_type` | Permiso | Contenido (`payload`) | Errores de dominio |
@@ -166,6 +166,22 @@ Implementado y probado (`services/api/tests/test_sync_api.py`): `POST /sync/push
 | `product.upsert` | `catalog.write` | `{product: {id, name?, category_id?, unit_code?, igv_affectation_code?, tracks_stock?, is_favorite?}, variants: [{id, name?, barcode?, sku?, sale_price?, min_stock?, is_default}], base_version?, initial_stock?}` | `catalog.barcode_in_use`, `catalog.unknown_product`; en conflicto aplica SYNC_STRATEGY §5.4 y avisa `catalog.conflict_discarded` |
 | `sale.complete` | `sales.create` (+ `payments.create` si trae cobros) | Como en §5.1 (sin `cash_session_id` por ahora) | `sale.totals_mismatch`, `sale.local_number_invalid`, `catalog.unknown_variant`, `payment.customer_required`, `payment.exceeds_total`, `payment.tendered_invalid`, `customer.unknown`; avisos `stock.negative`, `sale.price_drift` |
 | `inventory.adjust` | `inventory.adjust` | `{id, variant_id, establishment_id?, quantity (con signo), reason: damaged\|expired\|gift\|mistake\|theft\|other, note?}` | `inventory.zero_quantity`, `inventory.product_not_tracked`, `catalog.unknown_variant` |
+| `inventory.count` | `inventory.count` | `{id, variant_id, establishment_id?, counted, counted_at}` (`entity_type`: `inventory_movement`). El servidor crea el movimiento por la diferencia con el stock **a la hora del conteo** | `catalog.unknown_variant`; aviso `inventory.count_needs_review` (otro celular movió ese producto ±10 min) |
+| `customer.upsert` | `customers.create` | `{id, name, doc_type: DNI\|RUC\|CE\|PASAPORTE\|NONE, doc_number?, phone?, credit_limit?}` | `customer.duplicate_doc` (409, con `customer_id`), `validation.invalid` (DNI 8 / RUC 11 dígitos) |
+| `payment.record` | `payments.create` | Abono a cuenta: `{id, customer_id, method, amount, tendered?, reference?}` | `customer.unknown`, `payment.exceeds_balance` (con `balance`) |
+| `payment.void` | `payments.void` | `{id, reason}` | `payment.unknown` |
+| `sale.void` | `sales.create` | `{id, reason, authorization?: {user_id?, pin}}`. Sin `sales.void`, hace falta el PIN de un miembro con ese permiso; `user_id` es opcional (ADR-012). El PIN se guarda enmascarado en `sync_events` | `sale.unknown`, `sale.void_requires_authorization`, `sale.void_unauthorized`, `sale.void_pin_invalid`, `sale.void_pin_locked` (429: 5 PIN incorrectos en 15 min desde el celular) |
+| `supplier.upsert` | `purchases.write` | `{id, name, doc_type: RUC\|DNI\|NONE, doc_number?, phone?}` | `validation.invalid` |
+| `purchase.receive` | `purchases.write` | `{id, supplier_id?, purchase_date, supplier_doc_kind?, supplier_doc_ref?, payment_status: paid\|pending, payment_method? (obligatorio si paid), items: [{id, variant_id, quantity, unit_cost \| line_total}], total, notes?}`. Costo promedio ponderado con base `max(stock, 0)` | `purchase.totals_mismatch`, `supplier.unknown`, `catalog.unknown_variant` |
+| `purchase.void` | `purchases.write` | `{id, reason}`. Movimientos inversos; el costo promedio no se recalcula hacia atrás | `purchase.unknown` |
+| `cash.open` | `cash.operate` | `{id, opening_amount}` (una caja abierta por celular) | `cash.already_open` |
+| `cash.close` | `cash.operate` | `{id, counted_cash}`. Devuelve `expected` y `difference` | `cash.unknown`, `cash.other_device` |
+| `expense.record` | `expenses.write` | `{id, category: rent\|utilities\|supplies\|transport\|wages\|taxes\|maintenance\|other, description?, amount, payment_method, supplier_id?}` | `validation.invalid` |
+| `expense.void` | `expenses.write` | `{id, reason}` | `expense.unknown` |
+
+Efectivo esperado al cerrar caja: fondo + cobros en efectivo de la caja (ventas y abonos) −
+devoluciones en efectivo − gastos en efectivo de la caja − compras pagadas en efectivo desde ese
+celular entre la apertura y el cierre.
 
 Estados por operación: `applied`, `duplicate` (mismo `op_id` y contenido: devuelve el resultado o el
 error guardado), `rejected` (`sync.op_conflict`, `sync.seq_conflict`, `sync.unknown_op`,
@@ -174,7 +190,9 @@ la misma respuesta, salvo los dos primeros) y `retry` (error inesperado; no se g
 
 Entidades en `GET /sync/changes`: `product` (con variantes; `avg_cost` solo para roles con
 `reports.read`), `stock_level` (`{variant_id, levels: [{establishment_id, quantity}]}`) y `sale` (con
-líneas y cobros; un vendedor sin `sales.read` solo recibe las suyas). Pendiente: `410` con
+líneas y cobros; un vendedor sin `sales.read` solo recibe las suyas). Desde 2.3 también `customer` (con `balance`
+consolidado), `supplier`, `purchase` (requiere `purchases.read`), `expense` (requiere `expenses.read`) y
+`cash_session` (la del propio celular, o todas con `reports.read`). Pendiente: `410` con
 resincronización completa (`/sync/snapshot`) cuando exista compactación.
 
 ### 5.4 Catálogo de `op_type` (v1)

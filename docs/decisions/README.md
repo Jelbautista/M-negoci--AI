@@ -16,3 +16,4 @@ revisión del responsable del producto), *Aceptada*, *Reemplazada por ADR-NNN*.
 | [ADR-009](ADR-009.md) | Migraciones con DDL explícita, modelos espejo y un solo driver (psycopg 3) | Propuesta | 2026-12-03 |
 | [ADR-010](ADR-010.md) | Autenticación, sesión por dispositivo y cifrado local | Propuesta | 2026-12-04 |
 | [ADR-011](ADR-011.md) | Venta local y motor de sincronización de la app | Propuesta | 2026-12-14 |
+| [ADR-012](ADR-012.md) | Operaciones sin conexión con autoridad del servidor (fiado, anulaciones, caja) | Propuesta | 2026-12-15 |

@@ -61,6 +61,7 @@ enviadas a la IA (inyección de instrucciones).
 | TH-20 | I/T | Inyección SQL o en parámetros | A1 | SQLAlchemy con parámetros ligados; Pydantic en todas las entradas; sin SQL dinámico con datos de usuario | SAST (Bandit, Semgrep) en CI |
 | TH-21 | D/T | Pérdida de datos del servidor (fallo, ransomware) | A1, A2 | Copias diarias + PITR; copias en otra cuenta o región con inmutabilidad; restauración mensual verificada; evidencia WORM | Simulacro de restauración |
 | TH-22 | S | *Webhooks* falsos de la pasarela de suscripción | Ingresos | Verificación de firma, idempotencia y consulta de confirmación a la pasarela | Prueba |
+| TH-23 | E | Vendedor que adivina el PIN de la dueña para anular ventas | A1, A5 | PIN verificado solo en el servidor (hash scrypt); 5 intentos fallidos en 15 min por celular bloquean (`sale.void_pin_locked`); PIN enmascarado en `sync_events`; auditoría de quién pidió y quién autorizó | `test_pin_sin_usuario_y_bloqueo_por_intentos` ✔ |
 
 ## 5. Riesgos residuales aceptados (a revisar)
 

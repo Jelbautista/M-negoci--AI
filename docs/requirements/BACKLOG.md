@@ -100,6 +100,13 @@ atención") · F2-04 ✔ alta rápida y catálogo local (variantes y escáner, p
 rápida en 3 toques con efectivo exacto, vuelto, Yape, Plin y pago mixto (fiado, en 2.3) · contrato
 app ⇄ API de sincronización probado con 2 dispositivos.
 
+**Estado al 2026-12-15 (incremento 2.3, servidor y app)**: F2-06 ◐ (conteo con hora del conteo y aviso
+de revisión ✔; alertas de stock bajo y kardex en la app, pendientes) · F2-07 ✔ compras con costo
+promedio, al contado o por pagar, y anulación (la app registra "llegó mercadería"; proveedores sin
+pantalla todavía) · F2-08 ◐ fiado con adelanto, saldo, abonos y lista de deudores (estado de cuenta por
+WhatsApp, pendiente) · F2-09 ✔ anulación con motivo, PIN de quien autoriza, bloqueo por intentos y
+compensación · F2-10 ✔ caja (apertura, cierre con esperado y diferencia) y gastos con anulación.
+
 **Criterio de salida**: piloto interno con 2 dispositivos durante 5 días de uso real o simulado; 0
 duplicados y 0 pérdidas en la batería de caos; invariantes de stock y saldo verificados.
 

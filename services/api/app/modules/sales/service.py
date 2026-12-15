@@ -452,7 +452,7 @@ async def _authorizer(session: AsyncSession, ctx: OpContext, auth: Authorization
             status=403,
             user_message="Pide al dueño que ingrese su PIN para anular.",
         )
-    # Bloqueo contra adivinar PIN: 5 rechazos por PIN en 15 minutos desde este celular (TH-14).
+    # Bloqueo contra adivinar PIN: 5 rechazos por PIN en 15 minutos desde este celular (TH-23).
     failures = await session.scalar(
         text(
             "SELECT count(*) FROM sync_events WHERE device_id = :d AND error_code = 'sale.void_pin_invalid'"

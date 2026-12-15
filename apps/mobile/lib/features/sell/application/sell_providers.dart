@@ -36,6 +36,17 @@ final canEditCatalogProvider = Provider<bool>((ref) {
   return role == 'owner' || role == 'admin';
 });
 
+/// Sube cada vez que cambian los datos locales (operación propia o sincronización); las listas
+/// (ventas del día, deudores, caja, gastos) lo observan para recargarse.
+class DataVersion extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final dataVersionProvider = NotifierProvider<DataVersion, int>(DataVersion.new);
+
 // ---------------------------------------------------------------------------------------- catálogo
 
 class CatalogController extends AsyncNotifier<List<ProductView>> {
@@ -130,11 +141,13 @@ class Checkout {
   final Ref ref;
 
   /// Registra la venta del carrito. Sin conexión funciona igual; se envía después.
-  Future<SaleResult> pay(List<PaymentInput> payments) async {
-    final result = await ref.read(salesRepositoryProvider).completeSale(ref.read(cartProvider), payments);
+  Future<SaleResult> pay(List<PaymentInput> payments, {String? customerId}) async {
+    final result = await ref
+        .read(salesRepositoryProvider)
+        .completeSale(ref.read(cartProvider), payments, customerId: customerId);
     ref.read(cartProvider.notifier).clear();
     await ref.read(catalogProvider.notifier).reload();
-    ref.invalidate(todaySummaryProvider);
+    ref.read(dataVersionProvider.notifier).bump();
     unawaited(ref.read(syncStatusProvider.notifier).syncSoon());
     return result;
   }
@@ -142,9 +155,10 @@ class Checkout {
 
 final checkoutProvider = Provider<Checkout>(Checkout.new);
 
-final todaySummaryProvider = FutureProvider<({int count, Decimal total})>(
-  (ref) => ref.watch(salesRepositoryProvider).todaySummary(),
-);
+final todaySummaryProvider = FutureProvider<({int count, Decimal total})>((ref) {
+  ref.watch(dataVersionProvider);
+  return ref.watch(salesRepositoryProvider).todaySummary();
+});
 
 // ---------------------------------------------------------------------------------- sincronización
 
@@ -217,8 +231,8 @@ class SyncStatusController extends Notifier<SyncStatus> {
       lastSyncAt: report.ok ? DateTime.now() : state.lastSyncAt,
       lastError: report.ok ? null : report.errorCode,
     );
-    if (report.pulled > 0) await ref.read(catalogProvider.notifier).reload();
-    ref.invalidate(todaySummaryProvider);
+    if (report.pulled > 0 || report.rejected > 0) await ref.read(catalogProvider.notifier).reload();
+    ref.read(dataVersionProvider.notifier).bump();
     return report;
   }
 }
