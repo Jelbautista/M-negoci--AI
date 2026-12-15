@@ -16,7 +16,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import case, func, select
+from sqlalchemy import case, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError
@@ -426,8 +426,12 @@ async def void_payment(session: AsyncSession, ctx: OpContext, payload: dict[str,
 
 
 class Authorization(BaseModel):
-    user_id: UUID
+    user_id: UUID | None = None  # opcional: el celular de la vendedora no siempre conoce al autorizante
     pin: str = Field(pattern=r"^[0-9]{4,6}$")
+
+
+PIN_MAX_FAILURES = 5
+PIN_WINDOW_MINUTES = 15
 
 
 class SaleVoidPayload(BaseModel):
@@ -448,29 +452,45 @@ async def _authorizer(session: AsyncSession, ctx: OpContext, auth: Authorization
             status=403,
             user_message="Pide al dueño que ingrese su PIN para anular.",
         )
-    row = (
-        await session.execute(
-            select(Membership.pin_hash, Role.permissions)
-            .join(Role, Role.id == Membership.role_id)
-            .where(
-                Membership.business_id == ctx.business_id,
-                Membership.user_id == auth.user_id,
-                Membership.status == "active",
-            )
+    # Bloqueo contra adivinar PIN: 5 rechazos por PIN en 15 minutos desde este celular (TH-14).
+    failures = await session.scalar(
+        text(
+            "SELECT count(*) FROM sync_events WHERE device_id = :d AND error_code = 'sale.void_pin_invalid'"
+            " AND received_at > now() - make_interval(mins => :m)"
+        ),
+        {"d": ctx.device_id, "m": PIN_WINDOW_MINUTES},
+    )
+    if (failures or 0) >= PIN_MAX_FAILURES:
+        raise AppError(
+            code="sale.void_pin_locked",
+            title="Demasiados PIN incorrectos",
+            status=429,
+            user_message="Se ingresó mal el PIN varias veces. Espera 15 minutos.",
         )
-    ).first()
-    if row is None or not has_permission(row.permissions, "sales.void"):
+    query = (
+        select(Membership.user_id, Membership.pin_hash, Role.permissions)
+        .join(Role, Role.id == Membership.role_id)
+        .where(Membership.business_id == ctx.business_id, Membership.status == "active")
+    )
+    if auth.user_id is not None:
+        query = query.where(Membership.user_id == auth.user_id)
+    candidates = [
+        r for r in (await session.execute(query)).all() if has_permission(r.permissions, "sales.void")
+    ]
+    if auth.user_id is not None and not candidates:
         raise AppError(
             code="sale.void_unauthorized", title="Esa persona no puede autorizar anulaciones", status=403
         )
-    if row.pin_hash is None or not verify_pin(auth.pin, row.pin_hash):
-        raise AppError(
-            code="sale.void_pin_invalid",
-            title="PIN de autorización incorrecto",
-            status=403,
-            user_message="El PIN no es correcto.",
-        )
-    return auth.user_id
+    for candidate in candidates:
+        if candidate.pin_hash is not None and verify_pin(auth.pin, candidate.pin_hash):
+            authorizer: UUID = candidate.user_id
+            return authorizer
+    raise AppError(
+        code="sale.void_pin_invalid",
+        title="PIN de autorización incorrecto",
+        status=403,
+        user_message="El PIN no es correcto.",
+    )
 
 
 async def void_sale(session: AsyncSession, ctx: OpContext, payload: dict[str, Any]) -> dict[str, Any]:

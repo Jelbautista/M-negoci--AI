@@ -408,3 +408,52 @@ async def test_costo_promedio_ignora_stock_negativo(api: ApiClient) -> None:
     buy, _ = purchase_op(d, [item(variant, "5", unit_cost="3.0000")], "15.00")
     [_, rb] = await d.push([sale, buy])
     assert rb["result"]["avg_costs"][str(variant)] == "3.0000"
+
+
+async def test_pin_sin_usuario_y_bloqueo_por_intentos(api: ApiClient) -> None:
+    """La vendedora solo escribe el PIN (sin elegir quién autoriza); 5 PIN incorrectos bloquean."""
+    owner = await owner_device(api)
+    cashier = await member_device(api, owner, "cashier")
+    await set_pin(owner, "2580")
+    variant = await product_with_stock(owner, stock="9.000")
+    sale, sale_id = cashier.sale_op([(variant, "1.000", "2.5000")])
+    await cashier.push([sale])
+
+    def void(pin: str) -> dict[str, Any]:
+        return cashier.op(
+            "sale.void",
+            "sale",
+            sale_id,
+            {"id": str(sale_id), "reason": "error de cobro", "authorization": {"pin": pin}},
+        )
+
+    for _ in range(5):
+        [r] = await cashier.push([void("1357")])
+        assert r["error"]["code"] == "sale.void_pin_invalid"
+    [locked] = await cashier.push([void("2580")])
+    assert locked["error"]["code"] == "sale.void_pin_locked", "ni el PIN correcto pasa durante el bloqueo"
+    [owner_void] = await owner.push(
+        [owner.op("sale.void", "sale", sale_id, {"id": str(sale_id), "reason": "cliente se arrepintió"})]
+    )
+    assert owner_void["result"] is not None, owner_void
+    assert owner_void["result"]["voided"] is True, "la dueña sí puede anular directamente"
+
+
+async def test_pin_sin_usuario_correcto_autoriza(api: ApiClient) -> None:
+    owner = await owner_device(api)
+    cashier = await member_device(api, owner, "cashier")
+    await set_pin(owner, "2580")
+    variant = await product_with_stock(owner, stock="9.000")
+    sale, sale_id = cashier.sale_op([(variant, "1.000", "2.5000")])
+    await cashier.push([sale])
+    [r] = await cashier.push(
+        [
+            cashier.op(
+                "sale.void",
+                "sale",
+                sale_id,
+                {"id": str(sale_id), "reason": "error de cobro", "authorization": {"pin": "2580"}},
+            )
+        ]
+    )
+    assert r["result"]["voided"] is True
