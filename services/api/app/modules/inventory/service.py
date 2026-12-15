@@ -1,11 +1,12 @@
 """Inventario (módulo F): el kardex es la única forma de cambiar el stock (DATABASE_DESIGN §5)."""
 
+from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any, Literal
 from uuid import UUID, uuid5
 
-from pydantic import BaseModel, Field
-from sqlalchemy import select, text
+from pydantic import AwareDatetime, BaseModel, Field
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError
@@ -46,6 +47,7 @@ async def record_movement(
     source_id: UUID | None = None,
     reason: str | None = None,
     unit_cost: Decimal | None = None,
+    occurred_at: datetime | None = None,
 ) -> Decimal:
     """Inserta el movimiento (el trigger actualiza ``stock_levels``) y devuelve el stock resultante."""
     session.add(
@@ -60,7 +62,7 @@ async def record_movement(
             source_type=source_type,
             source_id=source_id,
             reason=reason,
-            occurred_at=ctx.occurred_at,
+            occurred_at=occurred_at or ctx.occurred_at,
             device_id=ctx.device_id,
             created_by=ctx.user_id,
             op_id=ctx.op_id,
@@ -142,3 +144,88 @@ async def stock_view(session: AsyncSession, variant_id: UUID) -> list[dict[str, 
         }
         for level in rows.scalars()
     ]
+
+
+# ------------------------------------------------------------------------------------- conteo (F)
+
+COUNT_REVIEW_WINDOW_MINUTES = 10
+
+
+class CountPayload(BaseModel):
+    id: UUID = Field(description="Id del conteo (generado en el celular)")
+    variant_id: UUID
+    establishment_id: UUID | None = None
+    counted: Quantity
+    counted_at: AwareDatetime
+
+
+async def count(session: AsyncSession, ctx: OpContext, payload: dict[str, Any]) -> dict[str, Any]:
+    """``inventory.count`` (SYNC_STRATEGY §5.3): "conté X a la hora T".
+
+    delta = contado − stock del servidor considerando solo movimientos con ``occurred_at ≤ T``. Los
+    movimientos posteriores (p. ej. una venta de otro celular dos minutos después) quedan encima. Si
+    otro dispositivo movió ese producto cerca de T, se avisa ``inventory.count_needs_review``.
+    """
+    data = CountPayload.model_validate(payload)
+    if data.counted < 0:
+        raise AppError(code="validation.invalid", title="El conteo no puede ser negativo", status=422)
+    if await session.get(InventoryMovement, data.id) is not None:
+        return {"count_id": str(data.id), "already_applied": True}
+    tracks = await session.scalar(
+        text(
+            "SELECT p.tracks_stock FROM product_variants v JOIN products p ON p.id = v.product_id"
+            " WHERE v.id = :v"
+        ),
+        {"v": data.variant_id},
+    )
+    if tracks is None:
+        raise AppError(code="catalog.unknown_variant", title="Producto desconocido", status=422)
+    if not tracks:
+        raise AppError(
+            code="inventory.product_not_tracked", title="Este producto no controla stock", status=422
+        )
+    est = data.establishment_id or await main_establishment(session, ctx.business_id)
+    at_count = await session.scalar(
+        select(func.coalesce(func.sum(InventoryMovement.quantity), 0)).where(
+            InventoryMovement.establishment_id == est,
+            InventoryMovement.variant_id == data.variant_id,
+            InventoryMovement.occurred_at <= data.counted_at,
+        )
+    )
+    system_qty = Decimal(at_count or 0)
+    delta = data.counted - system_qty
+    window = timedelta(minutes=COUNT_REVIEW_WINDOW_MINUTES)
+    concurrent = await session.scalar(
+        select(func.count())
+        .select_from(InventoryMovement)
+        .where(
+            InventoryMovement.variant_id == data.variant_id,
+            InventoryMovement.establishment_id == est,
+            InventoryMovement.occurred_at.between(data.counted_at - window, data.counted_at + window),
+            InventoryMovement.device_id.is_distinct_from(ctx.device_id),
+        )
+    )
+    if concurrent:
+        ctx.warnings.append("inventory.count_needs_review")
+    stock_after: Decimal | None = None
+    if delta != 0:
+        stock_after = await record_movement(
+            session,
+            ctx,
+            movement_id_=data.id,
+            establishment_id=est,
+            variant_id=data.variant_id,
+            movement_type="count",
+            quantity=delta,
+            source_type="count",
+            source_id=data.id,
+            reason=f"conteo: contado {data.counted}, sistema {system_qty}",
+            occurred_at=data.counted_at,
+        )
+    return {
+        "count_id": str(data.id),
+        "system_quantity": str(system_qty),
+        "counted": str(data.counted),
+        "delta": str(delta),
+        **({"stock": str(stock_after)} if stock_after is not None else {}),
+    }

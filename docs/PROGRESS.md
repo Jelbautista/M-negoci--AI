@@ -5,6 +5,86 @@ problemas encontrados. Nunca se registra un resultado que no se haya ejecutado.
 
 ---
 
+## 2026-12-15 — Fase 2, incremento 2.3: compras, conteo, fiado, anulaciones, caja y gastos
+
+Rama `fase-2/operaciones` (parte de `fase-2/app-venta`; PR #1–#4 aún sin merge). Backlog: F2-06 a
+F2-10. Decisiones en [ADR-012](decisions/ADR-012.md).
+
+### Trabajo completado
+
+- **Servidor** (migración `0004`: proveedores, compras, líneas de compra y gastos; permiso
+  `cash.*` para administradores). Operaciones nuevas en `POST /sync/push`:
+  - `purchase.receive` con costo promedio ponderado; `purchase.void`; `supplier.upsert`;
+  - `inventory.count`: "conté X a la hora T", con aviso si otro celular movió el producto;
+  - `customer.upsert`, `payment.record` (abono) y `payment.void`;
+  - `sale.void` con motivo, compensación de stock y cobros, y autorización por PIN:
+    - basta el PIN, sin elegir usuario;
+    - 5 PIN incorrectos en 15 min bloquean ese celular;
+    - el PIN se guarda enmascarado;
+  - `cash.open`, `cash.close` (esperado y diferencia), `expense.record` y `expense.void`.
+  - `GET /sync/changes` entrega clientes con saldo, proveedores, compras, gastos y cajas, según
+    los permisos.
+- **App** (esquema local v3, con migración desde v2 y desde v1):
+  - casos de uso en `operations_repository.dart`;
+  - anulación "por confirmar";
+  - el motor deshace el efecto local de una anulación o un abono que el servidor rechaza.
+- **Pantallas**:
+  - "Fiado" en el cobro: cliente nuevo o existente, con adelanto opcional;
+  - "Te deben" con abonos;
+  - "Ventas de hoy" con anular: la vendedora escribe el PIN de la dueña;
+  - Caja (abrir, cerrar y ver la diferencia);
+  - Gastos (solo dueño o administrador);
+  - en Productos, "Llegó mercadería" y "Contar" (solo dueño o administrador).
+
+### Evidencia
+
+| Verificación | Resultado real |
+|---|---|
+| API: ruff, formato, mypy, import-linter | Sin errores; 55 archivos; 4/4 contratos |
+| API: `pytest` | **136 passed** (15 nuevas en `test_operations_api.py`) |
+| Costo promedio (US-E-01) | 18.7692 en el caso de la historia; el stock negativo no distorsiona el promedio |
+| Conteo con venta concurrente de otro celular | Diferencia −2 calculada a la hora del conteo; stock final 10; aviso de revisión |
+| Anulación con PIN | Funciona con solo el PIN; tras 5 PIN incorrectos ni el PIN correcto pasa; el PIN no queda en `sync_events` |
+| App: `dart format` / `flutter analyze` | Sin cambios / sin problemas |
+| App: `flutter test` | **71 passed**, 4 omitidas (las de integración, sin API) |
+| Letra al 200 % (fiado, stock, caja) | Sin desbordes |
+| Migraciones locales v1 → v3 y v2 → v3 | Ventas, cola y estado conservados |
+| **Contrato app ⇄ API real** (`tools/e2e_api_contract.sh`) | **4 passed**. Recorrido: compra → caja → fiado → abono → gasto → cierre → conteo; el servidor calcula el mismo esperado que el celular (66.50); PIN incorrecto rechazado y revertido en el celular; PIN correcto confirma la anulación y devuelve el stock |
+| Pruebas de mutación | Quitar la reversión de anulaciones en el motor hace fallar `operations_test.dart`; las salvaguardas del servidor también se verificaron (detectadas) |
+| Docs / esquema de Fase 0 | 14/14 obligatorios, 138 enlaces / aserciones OK |
+
+### Problemas encontrados y corregidos
+
+1. **Contrato**: la app enviaba `inventory.count` con `entity_type` `stock_count` y el servidor
+   espera `inventory_movement`. Solo lo detectó la prueba contra la API real; se corrigió y se
+   agregó una aserción en las pruebas unitarias.
+2. **Diseño de la autorización**: el celular de la vendedora no conoce el `user_id` de la dueña. El
+   servidor ahora acepta solo el PIN y bloquea tras 5 intentos fallidos (ADR-012, TH-23).
+3. La pestaña "Más" era una lista perezosa: las opciones fuera de pantalla no existían. Ahora es una
+   columna con desplazamiento, la misma corrección que en 2.2.
+4. Referencias a historias de usuario equivocadas en comentarios: caja y gastos son US-K y el
+   conteo es US-F-04. Corregidas.
+5. Al crear la migración `0004` quedaron líneas sobrantes al reemplazar la tupla de tablas.
+   Corregido antes de ejecutar.
+
+### Riesgos y pendientes
+
+- Una anulación hecha sin conexión por la vendedora queda "por confirmar" hasta que haya red (a
+  propósito).
+- Si la venta tenía factura o boleta electrónica, la anulación deberá exigir una nota de crédito.
+  Queda para la Fase 4; hoy no se emiten comprobantes.
+- Pendientes en la app:
+  - pantallas de proveedores y de compras "por pagar";
+  - estado de cuenta por WhatsApp;
+  - kardex y alertas de stock bajo;
+  - pantalla "Requiere atención" con el detalle de cada rechazo.
+
+### No verificado en este entorno
+
+- Uso en un Android físico o emulador (no hay SDK de Android aquí; la CI compila el APK).
+
+---
+
 ## 2026-12-14 — Fase 2, incremento 2.2: la app vende y sincroniza
 
 Rama `fase-2/app-venta` (parte de `fase-2/nucleo-sync`; PR #1–#3 aún sin merge). Backlog: F2-02,

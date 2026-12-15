@@ -11,8 +11,10 @@ from app.modules.audit import models as _audit  # noqa: F401
 from app.modules.businesses import models as _businesses  # noqa: F401
 from app.modules.catalog import models as _catalog  # noqa: F401
 from app.modules.customers import models as _customers  # noqa: F401
+from app.modules.finance import models as _finance  # noqa: F401
 from app.modules.identity import models as _identity  # noqa: F401
 from app.modules.inventory import models as _inventory  # noqa: F401
+from app.modules.purchasing import models as _purchasing  # noqa: F401
 from app.modules.sales import models as _sales  # noqa: F401
 from app.modules.sync import models as _sync  # noqa: F401
 from tests.conftest import (

@@ -23,10 +23,13 @@ class SellScreen extends ConsumerWidget {
     );
     if (result == null || !context.mounted) return;
     final change = result.change > Decimal.zero ? ' · Vuelto S/ ${formatMoney(result.change)}' : '';
+    final owed = result.owed > Decimal.zero ? ' · Fiado S/ ${formatMoney(result.owed)}' : '';
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         key: const Key('sale_done'),
-        content: Text('✔ Venta ${result.localNumber} registrada: S/ ${formatMoney(result.total)}$change'),
+        content: Text(
+          '✔ Venta ${result.localNumber} registrada: S/ ${formatMoney(result.total)}$change$owed',
+        ),
         duration: const Duration(seconds: 4),
       ),
     );

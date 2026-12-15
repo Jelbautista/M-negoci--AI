@@ -2102,6 +2102,15 @@ class $LocalSalesTable extends LocalSales with TableInfo<$LocalSalesTable, Local
     defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("synced" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta('customerId');
+  @override
+  late final GeneratedColumn<String> customerId = GeneratedColumn<String>(
+    'customer_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2113,6 +2122,7 @@ class $LocalSalesTable extends LocalSales with TableInfo<$LocalSalesTable, Local
     status,
     fromThisDevice,
     synced,
+    customerId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2171,6 +2181,12 @@ class $LocalSalesTable extends LocalSales with TableInfo<$LocalSalesTable, Local
     if (data.containsKey('synced')) {
       context.handle(_syncedMeta, synced.isAcceptableOrUnknown(data['synced']!, _syncedMeta));
     }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    }
     return context;
   }
 
@@ -2195,6 +2211,10 @@ class $LocalSalesTable extends LocalSales with TableInfo<$LocalSalesTable, Local
         data['${effectivePrefix}from_this_device'],
       )!,
       synced: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}synced'])!,
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_id'],
+      ),
     );
   }
 
@@ -2214,6 +2234,7 @@ class LocalSale extends DataClass implements Insertable<LocalSale> {
   final String status;
   final bool fromThisDevice;
   final bool synced;
+  final String? customerId;
   const LocalSale({
     required this.id,
     required this.localNumber,
@@ -2224,6 +2245,7 @@ class LocalSale extends DataClass implements Insertable<LocalSale> {
     required this.status,
     required this.fromThisDevice,
     required this.synced,
+    this.customerId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2237,6 +2259,9 @@ class LocalSale extends DataClass implements Insertable<LocalSale> {
     map['status'] = Variable<String>(status);
     map['from_this_device'] = Variable<bool>(fromThisDevice);
     map['synced'] = Variable<bool>(synced);
+    if (!nullToAbsent || customerId != null) {
+      map['customer_id'] = Variable<String>(customerId);
+    }
     return map;
   }
 
@@ -2251,6 +2276,7 @@ class LocalSale extends DataClass implements Insertable<LocalSale> {
       status: Value(status),
       fromThisDevice: Value(fromThisDevice),
       synced: Value(synced),
+      customerId: customerId == null && nullToAbsent ? const Value.absent() : Value(customerId),
     );
   }
 
@@ -2266,6 +2292,7 @@ class LocalSale extends DataClass implements Insertable<LocalSale> {
       status: serializer.fromJson<String>(json['status']),
       fromThisDevice: serializer.fromJson<bool>(json['fromThisDevice']),
       synced: serializer.fromJson<bool>(json['synced']),
+      customerId: serializer.fromJson<String?>(json['customerId']),
     );
   }
   @override
@@ -2281,6 +2308,7 @@ class LocalSale extends DataClass implements Insertable<LocalSale> {
       'status': serializer.toJson<String>(status),
       'fromThisDevice': serializer.toJson<bool>(fromThisDevice),
       'synced': serializer.toJson<bool>(synced),
+      'customerId': serializer.toJson<String?>(customerId),
     };
   }
 
@@ -2294,6 +2322,7 @@ class LocalSale extends DataClass implements Insertable<LocalSale> {
     String? status,
     bool? fromThisDevice,
     bool? synced,
+    Value<String?> customerId = const Value.absent(),
   }) => LocalSale(
     id: id ?? this.id,
     localNumber: localNumber ?? this.localNumber,
@@ -2304,6 +2333,7 @@ class LocalSale extends DataClass implements Insertable<LocalSale> {
     status: status ?? this.status,
     fromThisDevice: fromThisDevice ?? this.fromThisDevice,
     synced: synced ?? this.synced,
+    customerId: customerId.present ? customerId.value : this.customerId,
   );
   LocalSale copyWithCompanion(LocalSalesCompanion data) {
     return LocalSale(
@@ -2316,6 +2346,7 @@ class LocalSale extends DataClass implements Insertable<LocalSale> {
       status: data.status.present ? data.status.value : this.status,
       fromThisDevice: data.fromThisDevice.present ? data.fromThisDevice.value : this.fromThisDevice,
       synced: data.synced.present ? data.synced.value : this.synced,
+      customerId: data.customerId.present ? data.customerId.value : this.customerId,
     );
   }
 
@@ -2330,14 +2361,25 @@ class LocalSale extends DataClass implements Insertable<LocalSale> {
           ..write('total: $total, ')
           ..write('status: $status, ')
           ..write('fromThisDevice: $fromThisDevice, ')
-          ..write('synced: $synced')
+          ..write('synced: $synced, ')
+          ..write('customerId: $customerId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, localNumber, occurredAt, subtotal, taxTotal, total, status, fromThisDevice, synced);
+  int get hashCode => Object.hash(
+    id,
+    localNumber,
+    occurredAt,
+    subtotal,
+    taxTotal,
+    total,
+    status,
+    fromThisDevice,
+    synced,
+    customerId,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2350,7 +2392,8 @@ class LocalSale extends DataClass implements Insertable<LocalSale> {
           other.total == this.total &&
           other.status == this.status &&
           other.fromThisDevice == this.fromThisDevice &&
-          other.synced == this.synced);
+          other.synced == this.synced &&
+          other.customerId == this.customerId);
 }
 
 class LocalSalesCompanion extends UpdateCompanion<LocalSale> {
@@ -2363,6 +2406,7 @@ class LocalSalesCompanion extends UpdateCompanion<LocalSale> {
   final Value<String> status;
   final Value<bool> fromThisDevice;
   final Value<bool> synced;
+  final Value<String?> customerId;
   final Value<int> rowid;
   const LocalSalesCompanion({
     this.id = const Value.absent(),
@@ -2374,6 +2418,7 @@ class LocalSalesCompanion extends UpdateCompanion<LocalSale> {
     this.status = const Value.absent(),
     this.fromThisDevice = const Value.absent(),
     this.synced = const Value.absent(),
+    this.customerId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalSalesCompanion.insert({
@@ -2386,6 +2431,7 @@ class LocalSalesCompanion extends UpdateCompanion<LocalSale> {
     this.status = const Value.absent(),
     this.fromThisDevice = const Value.absent(),
     this.synced = const Value.absent(),
+    this.customerId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        localNumber = Value(localNumber),
@@ -2403,6 +2449,7 @@ class LocalSalesCompanion extends UpdateCompanion<LocalSale> {
     Expression<String>? status,
     Expression<bool>? fromThisDevice,
     Expression<bool>? synced,
+    Expression<String>? customerId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2415,6 +2462,7 @@ class LocalSalesCompanion extends UpdateCompanion<LocalSale> {
       if (status != null) 'status': status,
       if (fromThisDevice != null) 'from_this_device': fromThisDevice,
       if (synced != null) 'synced': synced,
+      if (customerId != null) 'customer_id': customerId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2429,6 +2477,7 @@ class LocalSalesCompanion extends UpdateCompanion<LocalSale> {
     Value<String>? status,
     Value<bool>? fromThisDevice,
     Value<bool>? synced,
+    Value<String?>? customerId,
     Value<int>? rowid,
   }) {
     return LocalSalesCompanion(
@@ -2441,6 +2490,7 @@ class LocalSalesCompanion extends UpdateCompanion<LocalSale> {
       status: status ?? this.status,
       fromThisDevice: fromThisDevice ?? this.fromThisDevice,
       synced: synced ?? this.synced,
+      customerId: customerId ?? this.customerId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2475,6 +2525,9 @@ class LocalSalesCompanion extends UpdateCompanion<LocalSale> {
     if (synced.present) {
       map['synced'] = Variable<bool>(synced.value);
     }
+    if (customerId.present) {
+      map['customer_id'] = Variable<String>(customerId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2493,6 +2546,7 @@ class LocalSalesCompanion extends UpdateCompanion<LocalSale> {
           ..write('status: $status, ')
           ..write('fromThisDevice: $fromThisDevice, ')
           ..write('synced: $synced, ')
+          ..write('customerId: $customerId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3303,6 +3357,2021 @@ class LocalPaymentsCompanion extends UpdateCompanion<LocalPayment> {
   }
 }
 
+class $LocalCustomersTable extends LocalCustomers with TableInfo<$LocalCustomersTable, LocalCustomer> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalCustomersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _docTypeMeta = const VerificationMeta('docType');
+  @override
+  late final GeneratedColumn<String> docType = GeneratedColumn<String>(
+    'doc_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('NONE'),
+  );
+  static const VerificationMeta _docNumberMeta = const VerificationMeta('docNumber');
+  @override
+  late final GeneratedColumn<String> docNumber = GeneratedColumn<String>(
+    'doc_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _balanceMeta = const VerificationMeta('balance');
+  @override
+  late final GeneratedColumn<String> balance = GeneratedColumn<String>(
+    'balance',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('0.00'),
+  );
+  static const VerificationMeta _confirmedMeta = const VerificationMeta('confirmed');
+  @override
+  late final GeneratedColumn<bool> confirmed = GeneratedColumn<bool>(
+    'confirmed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("confirmed" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, docType, docNumber, phone, balance, confirmed, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_customers';
+  @override
+  VerificationContext validateIntegrity(Insertable<LocalCustomer> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('doc_type')) {
+      context.handle(_docTypeMeta, docType.isAcceptableOrUnknown(data['doc_type']!, _docTypeMeta));
+    }
+    if (data.containsKey('doc_number')) {
+      context.handle(_docNumberMeta, docNumber.isAcceptableOrUnknown(data['doc_number']!, _docNumberMeta));
+    }
+    if (data.containsKey('phone')) {
+      context.handle(_phoneMeta, phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta));
+    }
+    if (data.containsKey('balance')) {
+      context.handle(_balanceMeta, balance.isAcceptableOrUnknown(data['balance']!, _balanceMeta));
+    }
+    if (data.containsKey('confirmed')) {
+      context.handle(_confirmedMeta, confirmed.isAcceptableOrUnknown(data['confirmed']!, _confirmedMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalCustomer map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalCustomer(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      docType: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}doc_type'])!,
+      docNumber: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}doc_number']),
+      phone: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}phone']),
+      balance: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}balance'])!,
+      confirmed: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}confirmed'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $LocalCustomersTable createAlias(String alias) {
+    return $LocalCustomersTable(attachedDatabase, alias);
+  }
+}
+
+class LocalCustomer extends DataClass implements Insertable<LocalCustomer> {
+  final String id;
+  final String name;
+  final String docType;
+  final String? docNumber;
+  final String? phone;
+  final String balance;
+  final bool confirmed;
+  final int updatedAt;
+  const LocalCustomer({
+    required this.id,
+    required this.name,
+    required this.docType,
+    this.docNumber,
+    this.phone,
+    required this.balance,
+    required this.confirmed,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['doc_type'] = Variable<String>(docType);
+    if (!nullToAbsent || docNumber != null) {
+      map['doc_number'] = Variable<String>(docNumber);
+    }
+    if (!nullToAbsent || phone != null) {
+      map['phone'] = Variable<String>(phone);
+    }
+    map['balance'] = Variable<String>(balance);
+    map['confirmed'] = Variable<bool>(confirmed);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  LocalCustomersCompanion toCompanion(bool nullToAbsent) {
+    return LocalCustomersCompanion(
+      id: Value(id),
+      name: Value(name),
+      docType: Value(docType),
+      docNumber: docNumber == null && nullToAbsent ? const Value.absent() : Value(docNumber),
+      phone: phone == null && nullToAbsent ? const Value.absent() : Value(phone),
+      balance: Value(balance),
+      confirmed: Value(confirmed),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory LocalCustomer.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalCustomer(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      docType: serializer.fromJson<String>(json['docType']),
+      docNumber: serializer.fromJson<String?>(json['docNumber']),
+      phone: serializer.fromJson<String?>(json['phone']),
+      balance: serializer.fromJson<String>(json['balance']),
+      confirmed: serializer.fromJson<bool>(json['confirmed']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'docType': serializer.toJson<String>(docType),
+      'docNumber': serializer.toJson<String?>(docNumber),
+      'phone': serializer.toJson<String?>(phone),
+      'balance': serializer.toJson<String>(balance),
+      'confirmed': serializer.toJson<bool>(confirmed),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  LocalCustomer copyWith({
+    String? id,
+    String? name,
+    String? docType,
+    Value<String?> docNumber = const Value.absent(),
+    Value<String?> phone = const Value.absent(),
+    String? balance,
+    bool? confirmed,
+    int? updatedAt,
+  }) => LocalCustomer(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    docType: docType ?? this.docType,
+    docNumber: docNumber.present ? docNumber.value : this.docNumber,
+    phone: phone.present ? phone.value : this.phone,
+    balance: balance ?? this.balance,
+    confirmed: confirmed ?? this.confirmed,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  LocalCustomer copyWithCompanion(LocalCustomersCompanion data) {
+    return LocalCustomer(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      docType: data.docType.present ? data.docType.value : this.docType,
+      docNumber: data.docNumber.present ? data.docNumber.value : this.docNumber,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      balance: data.balance.present ? data.balance.value : this.balance,
+      confirmed: data.confirmed.present ? data.confirmed.value : this.confirmed,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalCustomer(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('docType: $docType, ')
+          ..write('docNumber: $docNumber, ')
+          ..write('phone: $phone, ')
+          ..write('balance: $balance, ')
+          ..write('confirmed: $confirmed, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, docType, docNumber, phone, balance, confirmed, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalCustomer &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.docType == this.docType &&
+          other.docNumber == this.docNumber &&
+          other.phone == this.phone &&
+          other.balance == this.balance &&
+          other.confirmed == this.confirmed &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LocalCustomersCompanion extends UpdateCompanion<LocalCustomer> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> docType;
+  final Value<String?> docNumber;
+  final Value<String?> phone;
+  final Value<String> balance;
+  final Value<bool> confirmed;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const LocalCustomersCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.docType = const Value.absent(),
+    this.docNumber = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.balance = const Value.absent(),
+    this.confirmed = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalCustomersCompanion.insert({
+    required String id,
+    required String name,
+    this.docType = const Value.absent(),
+    this.docNumber = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.balance = const Value.absent(),
+    this.confirmed = const Value.absent(),
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       updatedAt = Value(updatedAt);
+  static Insertable<LocalCustomer> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? docType,
+    Expression<String>? docNumber,
+    Expression<String>? phone,
+    Expression<String>? balance,
+    Expression<bool>? confirmed,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (docType != null) 'doc_type': docType,
+      if (docNumber != null) 'doc_number': docNumber,
+      if (phone != null) 'phone': phone,
+      if (balance != null) 'balance': balance,
+      if (confirmed != null) 'confirmed': confirmed,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalCustomersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? docType,
+    Value<String?>? docNumber,
+    Value<String?>? phone,
+    Value<String>? balance,
+    Value<bool>? confirmed,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return LocalCustomersCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      docType: docType ?? this.docType,
+      docNumber: docNumber ?? this.docNumber,
+      phone: phone ?? this.phone,
+      balance: balance ?? this.balance,
+      confirmed: confirmed ?? this.confirmed,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (docType.present) {
+      map['doc_type'] = Variable<String>(docType.value);
+    }
+    if (docNumber.present) {
+      map['doc_number'] = Variable<String>(docNumber.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (balance.present) {
+      map['balance'] = Variable<String>(balance.value);
+    }
+    if (confirmed.present) {
+      map['confirmed'] = Variable<bool>(confirmed.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalCustomersCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('docType: $docType, ')
+          ..write('docNumber: $docNumber, ')
+          ..write('phone: $phone, ')
+          ..write('balance: $balance, ')
+          ..write('confirmed: $confirmed, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalAccountPaymentsTable extends LocalAccountPayments
+    with TableInfo<$LocalAccountPaymentsTable, LocalAccountPayment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalAccountPaymentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta('customerId');
+  @override
+  late final GeneratedColumn<String> customerId = GeneratedColumn<String>(
+    'customer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _methodMeta = const VerificationMeta('method');
+  @override
+  late final GeneratedColumn<String> method = GeneratedColumn<String>(
+    'method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<String> amount = GeneratedColumn<String>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtMeta = const VerificationMeta('occurredAt');
+  @override
+  late final GeneratedColumn<int> occurredAt = GeneratedColumn<int>(
+    'occurred_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('confirmed'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, customerId, method, amount, occurredAt, status];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_account_payments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalAccountPayment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_customerIdMeta);
+    }
+    if (data.containsKey('method')) {
+      context.handle(_methodMeta, method.isAcceptableOrUnknown(data['method']!, _methodMeta));
+    } else if (isInserting) {
+      context.missing(_methodMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(_amountMeta, amount.isAcceptableOrUnknown(data['amount']!, _amountMeta));
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('occurred_at')) {
+      context.handle(
+        _occurredAtMeta,
+        occurredAt.isAcceptableOrUnknown(data['occurred_at']!, _occurredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalAccountPayment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalAccountPayment(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_id'],
+      )!,
+      method: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}method'])!,
+      amount: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}amount'])!,
+      occurredAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}occurred_at'])!,
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+    );
+  }
+
+  @override
+  $LocalAccountPaymentsTable createAlias(String alias) {
+    return $LocalAccountPaymentsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalAccountPayment extends DataClass implements Insertable<LocalAccountPayment> {
+  final String id;
+  final String customerId;
+  final String method;
+  final String amount;
+  final int occurredAt;
+  final String status;
+  const LocalAccountPayment({
+    required this.id,
+    required this.customerId,
+    required this.method,
+    required this.amount,
+    required this.occurredAt,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['customer_id'] = Variable<String>(customerId);
+    map['method'] = Variable<String>(method);
+    map['amount'] = Variable<String>(amount);
+    map['occurred_at'] = Variable<int>(occurredAt);
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  LocalAccountPaymentsCompanion toCompanion(bool nullToAbsent) {
+    return LocalAccountPaymentsCompanion(
+      id: Value(id),
+      customerId: Value(customerId),
+      method: Value(method),
+      amount: Value(amount),
+      occurredAt: Value(occurredAt),
+      status: Value(status),
+    );
+  }
+
+  factory LocalAccountPayment.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalAccountPayment(
+      id: serializer.fromJson<String>(json['id']),
+      customerId: serializer.fromJson<String>(json['customerId']),
+      method: serializer.fromJson<String>(json['method']),
+      amount: serializer.fromJson<String>(json['amount']),
+      occurredAt: serializer.fromJson<int>(json['occurredAt']),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'customerId': serializer.toJson<String>(customerId),
+      'method': serializer.toJson<String>(method),
+      'amount': serializer.toJson<String>(amount),
+      'occurredAt': serializer.toJson<int>(occurredAt),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  LocalAccountPayment copyWith({
+    String? id,
+    String? customerId,
+    String? method,
+    String? amount,
+    int? occurredAt,
+    String? status,
+  }) => LocalAccountPayment(
+    id: id ?? this.id,
+    customerId: customerId ?? this.customerId,
+    method: method ?? this.method,
+    amount: amount ?? this.amount,
+    occurredAt: occurredAt ?? this.occurredAt,
+    status: status ?? this.status,
+  );
+  LocalAccountPayment copyWithCompanion(LocalAccountPaymentsCompanion data) {
+    return LocalAccountPayment(
+      id: data.id.present ? data.id.value : this.id,
+      customerId: data.customerId.present ? data.customerId.value : this.customerId,
+      method: data.method.present ? data.method.value : this.method,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      occurredAt: data.occurredAt.present ? data.occurredAt.value : this.occurredAt,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalAccountPayment(')
+          ..write('id: $id, ')
+          ..write('customerId: $customerId, ')
+          ..write('method: $method, ')
+          ..write('amount: $amount, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, customerId, method, amount, occurredAt, status);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalAccountPayment &&
+          other.id == this.id &&
+          other.customerId == this.customerId &&
+          other.method == this.method &&
+          other.amount == this.amount &&
+          other.occurredAt == this.occurredAt &&
+          other.status == this.status);
+}
+
+class LocalAccountPaymentsCompanion extends UpdateCompanion<LocalAccountPayment> {
+  final Value<String> id;
+  final Value<String> customerId;
+  final Value<String> method;
+  final Value<String> amount;
+  final Value<int> occurredAt;
+  final Value<String> status;
+  final Value<int> rowid;
+  const LocalAccountPaymentsCompanion({
+    this.id = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.method = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalAccountPaymentsCompanion.insert({
+    required String id,
+    required String customerId,
+    required String method,
+    required String amount,
+    required int occurredAt,
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       customerId = Value(customerId),
+       method = Value(method),
+       amount = Value(amount),
+       occurredAt = Value(occurredAt);
+  static Insertable<LocalAccountPayment> custom({
+    Expression<String>? id,
+    Expression<String>? customerId,
+    Expression<String>? method,
+    Expression<String>? amount,
+    Expression<int>? occurredAt,
+    Expression<String>? status,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (customerId != null) 'customer_id': customerId,
+      if (method != null) 'method': method,
+      if (amount != null) 'amount': amount,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (status != null) 'status': status,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalAccountPaymentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? customerId,
+    Value<String>? method,
+    Value<String>? amount,
+    Value<int>? occurredAt,
+    Value<String>? status,
+    Value<int>? rowid,
+  }) {
+    return LocalAccountPaymentsCompanion(
+      id: id ?? this.id,
+      customerId: customerId ?? this.customerId,
+      method: method ?? this.method,
+      amount: amount ?? this.amount,
+      occurredAt: occurredAt ?? this.occurredAt,
+      status: status ?? this.status,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (customerId.present) {
+      map['customer_id'] = Variable<String>(customerId.value);
+    }
+    if (method.present) {
+      map['method'] = Variable<String>(method.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<String>(amount.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<int>(occurredAt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalAccountPaymentsCompanion(')
+          ..write('id: $id, ')
+          ..write('customerId: $customerId, ')
+          ..write('method: $method, ')
+          ..write('amount: $amount, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('status: $status, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalCashSessionsTable extends LocalCashSessions
+    with TableInfo<$LocalCashSessionsTable, LocalCashSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalCashSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('open'),
+  );
+  static const VerificationMeta _openedAtMeta = const VerificationMeta('openedAt');
+  @override
+  late final GeneratedColumn<int> openedAt = GeneratedColumn<int>(
+    'opened_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _openingAmountMeta = const VerificationMeta('openingAmount');
+  @override
+  late final GeneratedColumn<String> openingAmount = GeneratedColumn<String>(
+    'opening_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _closedAtMeta = const VerificationMeta('closedAt');
+  @override
+  late final GeneratedColumn<int> closedAt = GeneratedColumn<int>(
+    'closed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _expectedCashMeta = const VerificationMeta('expectedCash');
+  @override
+  late final GeneratedColumn<String> expectedCash = GeneratedColumn<String>(
+    'expected_cash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _countedCashMeta = const VerificationMeta('countedCash');
+  @override
+  late final GeneratedColumn<String> countedCash = GeneratedColumn<String>(
+    'counted_cash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fromThisDeviceMeta = const VerificationMeta('fromThisDevice');
+  @override
+  late final GeneratedColumn<bool> fromThisDevice = GeneratedColumn<bool>(
+    'from_this_device',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("from_this_device" IN (0, 1))'),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    status,
+    openedAt,
+    openingAmount,
+    closedAt,
+    expectedCash,
+    countedCash,
+    fromThisDevice,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_cash_sessions';
+  @override
+  VerificationContext validateIntegrity(Insertable<LocalCashSession> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    if (data.containsKey('opened_at')) {
+      context.handle(_openedAtMeta, openedAt.isAcceptableOrUnknown(data['opened_at']!, _openedAtMeta));
+    } else if (isInserting) {
+      context.missing(_openedAtMeta);
+    }
+    if (data.containsKey('opening_amount')) {
+      context.handle(
+        _openingAmountMeta,
+        openingAmount.isAcceptableOrUnknown(data['opening_amount']!, _openingAmountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_openingAmountMeta);
+    }
+    if (data.containsKey('closed_at')) {
+      context.handle(_closedAtMeta, closedAt.isAcceptableOrUnknown(data['closed_at']!, _closedAtMeta));
+    }
+    if (data.containsKey('expected_cash')) {
+      context.handle(
+        _expectedCashMeta,
+        expectedCash.isAcceptableOrUnknown(data['expected_cash']!, _expectedCashMeta),
+      );
+    }
+    if (data.containsKey('counted_cash')) {
+      context.handle(
+        _countedCashMeta,
+        countedCash.isAcceptableOrUnknown(data['counted_cash']!, _countedCashMeta),
+      );
+    }
+    if (data.containsKey('from_this_device')) {
+      context.handle(
+        _fromThisDeviceMeta,
+        fromThisDevice.isAcceptableOrUnknown(data['from_this_device']!, _fromThisDeviceMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalCashSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalCashSession(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      openedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}opened_at'])!,
+      openingAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}opening_amount'],
+      )!,
+      closedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}closed_at']),
+      expectedCash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}expected_cash'],
+      ),
+      countedCash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}counted_cash'],
+      ),
+      fromThisDevice: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}from_this_device'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalCashSessionsTable createAlias(String alias) {
+    return $LocalCashSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalCashSession extends DataClass implements Insertable<LocalCashSession> {
+  final String id;
+  final String status;
+  final int openedAt;
+  final String openingAmount;
+  final int? closedAt;
+  final String? expectedCash;
+  final String? countedCash;
+  final bool fromThisDevice;
+  const LocalCashSession({
+    required this.id,
+    required this.status,
+    required this.openedAt,
+    required this.openingAmount,
+    this.closedAt,
+    this.expectedCash,
+    this.countedCash,
+    required this.fromThisDevice,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['status'] = Variable<String>(status);
+    map['opened_at'] = Variable<int>(openedAt);
+    map['opening_amount'] = Variable<String>(openingAmount);
+    if (!nullToAbsent || closedAt != null) {
+      map['closed_at'] = Variable<int>(closedAt);
+    }
+    if (!nullToAbsent || expectedCash != null) {
+      map['expected_cash'] = Variable<String>(expectedCash);
+    }
+    if (!nullToAbsent || countedCash != null) {
+      map['counted_cash'] = Variable<String>(countedCash);
+    }
+    map['from_this_device'] = Variable<bool>(fromThisDevice);
+    return map;
+  }
+
+  LocalCashSessionsCompanion toCompanion(bool nullToAbsent) {
+    return LocalCashSessionsCompanion(
+      id: Value(id),
+      status: Value(status),
+      openedAt: Value(openedAt),
+      openingAmount: Value(openingAmount),
+      closedAt: closedAt == null && nullToAbsent ? const Value.absent() : Value(closedAt),
+      expectedCash: expectedCash == null && nullToAbsent ? const Value.absent() : Value(expectedCash),
+      countedCash: countedCash == null && nullToAbsent ? const Value.absent() : Value(countedCash),
+      fromThisDevice: Value(fromThisDevice),
+    );
+  }
+
+  factory LocalCashSession.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalCashSession(
+      id: serializer.fromJson<String>(json['id']),
+      status: serializer.fromJson<String>(json['status']),
+      openedAt: serializer.fromJson<int>(json['openedAt']),
+      openingAmount: serializer.fromJson<String>(json['openingAmount']),
+      closedAt: serializer.fromJson<int?>(json['closedAt']),
+      expectedCash: serializer.fromJson<String?>(json['expectedCash']),
+      countedCash: serializer.fromJson<String?>(json['countedCash']),
+      fromThisDevice: serializer.fromJson<bool>(json['fromThisDevice']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'status': serializer.toJson<String>(status),
+      'openedAt': serializer.toJson<int>(openedAt),
+      'openingAmount': serializer.toJson<String>(openingAmount),
+      'closedAt': serializer.toJson<int?>(closedAt),
+      'expectedCash': serializer.toJson<String?>(expectedCash),
+      'countedCash': serializer.toJson<String?>(countedCash),
+      'fromThisDevice': serializer.toJson<bool>(fromThisDevice),
+    };
+  }
+
+  LocalCashSession copyWith({
+    String? id,
+    String? status,
+    int? openedAt,
+    String? openingAmount,
+    Value<int?> closedAt = const Value.absent(),
+    Value<String?> expectedCash = const Value.absent(),
+    Value<String?> countedCash = const Value.absent(),
+    bool? fromThisDevice,
+  }) => LocalCashSession(
+    id: id ?? this.id,
+    status: status ?? this.status,
+    openedAt: openedAt ?? this.openedAt,
+    openingAmount: openingAmount ?? this.openingAmount,
+    closedAt: closedAt.present ? closedAt.value : this.closedAt,
+    expectedCash: expectedCash.present ? expectedCash.value : this.expectedCash,
+    countedCash: countedCash.present ? countedCash.value : this.countedCash,
+    fromThisDevice: fromThisDevice ?? this.fromThisDevice,
+  );
+  LocalCashSession copyWithCompanion(LocalCashSessionsCompanion data) {
+    return LocalCashSession(
+      id: data.id.present ? data.id.value : this.id,
+      status: data.status.present ? data.status.value : this.status,
+      openedAt: data.openedAt.present ? data.openedAt.value : this.openedAt,
+      openingAmount: data.openingAmount.present ? data.openingAmount.value : this.openingAmount,
+      closedAt: data.closedAt.present ? data.closedAt.value : this.closedAt,
+      expectedCash: data.expectedCash.present ? data.expectedCash.value : this.expectedCash,
+      countedCash: data.countedCash.present ? data.countedCash.value : this.countedCash,
+      fromThisDevice: data.fromThisDevice.present ? data.fromThisDevice.value : this.fromThisDevice,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalCashSession(')
+          ..write('id: $id, ')
+          ..write('status: $status, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('openingAmount: $openingAmount, ')
+          ..write('closedAt: $closedAt, ')
+          ..write('expectedCash: $expectedCash, ')
+          ..write('countedCash: $countedCash, ')
+          ..write('fromThisDevice: $fromThisDevice')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, status, openedAt, openingAmount, closedAt, expectedCash, countedCash, fromThisDevice);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalCashSession &&
+          other.id == this.id &&
+          other.status == this.status &&
+          other.openedAt == this.openedAt &&
+          other.openingAmount == this.openingAmount &&
+          other.closedAt == this.closedAt &&
+          other.expectedCash == this.expectedCash &&
+          other.countedCash == this.countedCash &&
+          other.fromThisDevice == this.fromThisDevice);
+}
+
+class LocalCashSessionsCompanion extends UpdateCompanion<LocalCashSession> {
+  final Value<String> id;
+  final Value<String> status;
+  final Value<int> openedAt;
+  final Value<String> openingAmount;
+  final Value<int?> closedAt;
+  final Value<String?> expectedCash;
+  final Value<String?> countedCash;
+  final Value<bool> fromThisDevice;
+  final Value<int> rowid;
+  const LocalCashSessionsCompanion({
+    this.id = const Value.absent(),
+    this.status = const Value.absent(),
+    this.openedAt = const Value.absent(),
+    this.openingAmount = const Value.absent(),
+    this.closedAt = const Value.absent(),
+    this.expectedCash = const Value.absent(),
+    this.countedCash = const Value.absent(),
+    this.fromThisDevice = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalCashSessionsCompanion.insert({
+    required String id,
+    this.status = const Value.absent(),
+    required int openedAt,
+    required String openingAmount,
+    this.closedAt = const Value.absent(),
+    this.expectedCash = const Value.absent(),
+    this.countedCash = const Value.absent(),
+    this.fromThisDevice = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       openedAt = Value(openedAt),
+       openingAmount = Value(openingAmount);
+  static Insertable<LocalCashSession> custom({
+    Expression<String>? id,
+    Expression<String>? status,
+    Expression<int>? openedAt,
+    Expression<String>? openingAmount,
+    Expression<int>? closedAt,
+    Expression<String>? expectedCash,
+    Expression<String>? countedCash,
+    Expression<bool>? fromThisDevice,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (status != null) 'status': status,
+      if (openedAt != null) 'opened_at': openedAt,
+      if (openingAmount != null) 'opening_amount': openingAmount,
+      if (closedAt != null) 'closed_at': closedAt,
+      if (expectedCash != null) 'expected_cash': expectedCash,
+      if (countedCash != null) 'counted_cash': countedCash,
+      if (fromThisDevice != null) 'from_this_device': fromThisDevice,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalCashSessionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? status,
+    Value<int>? openedAt,
+    Value<String>? openingAmount,
+    Value<int?>? closedAt,
+    Value<String?>? expectedCash,
+    Value<String?>? countedCash,
+    Value<bool>? fromThisDevice,
+    Value<int>? rowid,
+  }) {
+    return LocalCashSessionsCompanion(
+      id: id ?? this.id,
+      status: status ?? this.status,
+      openedAt: openedAt ?? this.openedAt,
+      openingAmount: openingAmount ?? this.openingAmount,
+      closedAt: closedAt ?? this.closedAt,
+      expectedCash: expectedCash ?? this.expectedCash,
+      countedCash: countedCash ?? this.countedCash,
+      fromThisDevice: fromThisDevice ?? this.fromThisDevice,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (openedAt.present) {
+      map['opened_at'] = Variable<int>(openedAt.value);
+    }
+    if (openingAmount.present) {
+      map['opening_amount'] = Variable<String>(openingAmount.value);
+    }
+    if (closedAt.present) {
+      map['closed_at'] = Variable<int>(closedAt.value);
+    }
+    if (expectedCash.present) {
+      map['expected_cash'] = Variable<String>(expectedCash.value);
+    }
+    if (countedCash.present) {
+      map['counted_cash'] = Variable<String>(countedCash.value);
+    }
+    if (fromThisDevice.present) {
+      map['from_this_device'] = Variable<bool>(fromThisDevice.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalCashSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('status: $status, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('openingAmount: $openingAmount, ')
+          ..write('closedAt: $closedAt, ')
+          ..write('expectedCash: $expectedCash, ')
+          ..write('countedCash: $countedCash, ')
+          ..write('fromThisDevice: $fromThisDevice, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalPurchasesTable extends LocalPurchases with TableInfo<$LocalPurchasesTable, LocalPurchase> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalPurchasesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtMeta = const VerificationMeta('occurredAt');
+  @override
+  late final GeneratedColumn<int> occurredAt = GeneratedColumn<int>(
+    'occurred_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalMeta = const VerificationMeta('total');
+  @override
+  late final GeneratedColumn<String> total = GeneratedColumn<String>(
+    'total',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paymentStatusMeta = const VerificationMeta('paymentStatus');
+  @override
+  late final GeneratedColumn<String> paymentStatus = GeneratedColumn<String>(
+    'payment_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paymentMethodMeta = const VerificationMeta('paymentMethod');
+  @override
+  late final GeneratedColumn<String> paymentMethod = GeneratedColumn<String>(
+    'payment_method',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('received'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, occurredAt, total, paymentStatus, paymentMethod, status];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_purchases';
+  @override
+  VerificationContext validateIntegrity(Insertable<LocalPurchase> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('occurred_at')) {
+      context.handle(
+        _occurredAtMeta,
+        occurredAt.isAcceptableOrUnknown(data['occurred_at']!, _occurredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtMeta);
+    }
+    if (data.containsKey('total')) {
+      context.handle(_totalMeta, total.isAcceptableOrUnknown(data['total']!, _totalMeta));
+    } else if (isInserting) {
+      context.missing(_totalMeta);
+    }
+    if (data.containsKey('payment_status')) {
+      context.handle(
+        _paymentStatusMeta,
+        paymentStatus.isAcceptableOrUnknown(data['payment_status']!, _paymentStatusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_paymentStatusMeta);
+    }
+    if (data.containsKey('payment_method')) {
+      context.handle(
+        _paymentMethodMeta,
+        paymentMethod.isAcceptableOrUnknown(data['payment_method']!, _paymentMethodMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalPurchase map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalPurchase(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      occurredAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}occurred_at'])!,
+      total: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}total'])!,
+      paymentStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payment_status'],
+      )!,
+      paymentMethod: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payment_method'],
+      ),
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+    );
+  }
+
+  @override
+  $LocalPurchasesTable createAlias(String alias) {
+    return $LocalPurchasesTable(attachedDatabase, alias);
+  }
+}
+
+class LocalPurchase extends DataClass implements Insertable<LocalPurchase> {
+  final String id;
+  final int occurredAt;
+  final String total;
+  final String paymentStatus;
+  final String? paymentMethod;
+  final String status;
+  const LocalPurchase({
+    required this.id,
+    required this.occurredAt,
+    required this.total,
+    required this.paymentStatus,
+    this.paymentMethod,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['occurred_at'] = Variable<int>(occurredAt);
+    map['total'] = Variable<String>(total);
+    map['payment_status'] = Variable<String>(paymentStatus);
+    if (!nullToAbsent || paymentMethod != null) {
+      map['payment_method'] = Variable<String>(paymentMethod);
+    }
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  LocalPurchasesCompanion toCompanion(bool nullToAbsent) {
+    return LocalPurchasesCompanion(
+      id: Value(id),
+      occurredAt: Value(occurredAt),
+      total: Value(total),
+      paymentStatus: Value(paymentStatus),
+      paymentMethod: paymentMethod == null && nullToAbsent ? const Value.absent() : Value(paymentMethod),
+      status: Value(status),
+    );
+  }
+
+  factory LocalPurchase.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalPurchase(
+      id: serializer.fromJson<String>(json['id']),
+      occurredAt: serializer.fromJson<int>(json['occurredAt']),
+      total: serializer.fromJson<String>(json['total']),
+      paymentStatus: serializer.fromJson<String>(json['paymentStatus']),
+      paymentMethod: serializer.fromJson<String?>(json['paymentMethod']),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'occurredAt': serializer.toJson<int>(occurredAt),
+      'total': serializer.toJson<String>(total),
+      'paymentStatus': serializer.toJson<String>(paymentStatus),
+      'paymentMethod': serializer.toJson<String?>(paymentMethod),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  LocalPurchase copyWith({
+    String? id,
+    int? occurredAt,
+    String? total,
+    String? paymentStatus,
+    Value<String?> paymentMethod = const Value.absent(),
+    String? status,
+  }) => LocalPurchase(
+    id: id ?? this.id,
+    occurredAt: occurredAt ?? this.occurredAt,
+    total: total ?? this.total,
+    paymentStatus: paymentStatus ?? this.paymentStatus,
+    paymentMethod: paymentMethod.present ? paymentMethod.value : this.paymentMethod,
+    status: status ?? this.status,
+  );
+  LocalPurchase copyWithCompanion(LocalPurchasesCompanion data) {
+    return LocalPurchase(
+      id: data.id.present ? data.id.value : this.id,
+      occurredAt: data.occurredAt.present ? data.occurredAt.value : this.occurredAt,
+      total: data.total.present ? data.total.value : this.total,
+      paymentStatus: data.paymentStatus.present ? data.paymentStatus.value : this.paymentStatus,
+      paymentMethod: data.paymentMethod.present ? data.paymentMethod.value : this.paymentMethod,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalPurchase(')
+          ..write('id: $id, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('total: $total, ')
+          ..write('paymentStatus: $paymentStatus, ')
+          ..write('paymentMethod: $paymentMethod, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, occurredAt, total, paymentStatus, paymentMethod, status);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalPurchase &&
+          other.id == this.id &&
+          other.occurredAt == this.occurredAt &&
+          other.total == this.total &&
+          other.paymentStatus == this.paymentStatus &&
+          other.paymentMethod == this.paymentMethod &&
+          other.status == this.status);
+}
+
+class LocalPurchasesCompanion extends UpdateCompanion<LocalPurchase> {
+  final Value<String> id;
+  final Value<int> occurredAt;
+  final Value<String> total;
+  final Value<String> paymentStatus;
+  final Value<String?> paymentMethod;
+  final Value<String> status;
+  final Value<int> rowid;
+  const LocalPurchasesCompanion({
+    this.id = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.total = const Value.absent(),
+    this.paymentStatus = const Value.absent(),
+    this.paymentMethod = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalPurchasesCompanion.insert({
+    required String id,
+    required int occurredAt,
+    required String total,
+    required String paymentStatus,
+    this.paymentMethod = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       occurredAt = Value(occurredAt),
+       total = Value(total),
+       paymentStatus = Value(paymentStatus);
+  static Insertable<LocalPurchase> custom({
+    Expression<String>? id,
+    Expression<int>? occurredAt,
+    Expression<String>? total,
+    Expression<String>? paymentStatus,
+    Expression<String>? paymentMethod,
+    Expression<String>? status,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (total != null) 'total': total,
+      if (paymentStatus != null) 'payment_status': paymentStatus,
+      if (paymentMethod != null) 'payment_method': paymentMethod,
+      if (status != null) 'status': status,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalPurchasesCompanion copyWith({
+    Value<String>? id,
+    Value<int>? occurredAt,
+    Value<String>? total,
+    Value<String>? paymentStatus,
+    Value<String?>? paymentMethod,
+    Value<String>? status,
+    Value<int>? rowid,
+  }) {
+    return LocalPurchasesCompanion(
+      id: id ?? this.id,
+      occurredAt: occurredAt ?? this.occurredAt,
+      total: total ?? this.total,
+      paymentStatus: paymentStatus ?? this.paymentStatus,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      status: status ?? this.status,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<int>(occurredAt.value);
+    }
+    if (total.present) {
+      map['total'] = Variable<String>(total.value);
+    }
+    if (paymentStatus.present) {
+      map['payment_status'] = Variable<String>(paymentStatus.value);
+    }
+    if (paymentMethod.present) {
+      map['payment_method'] = Variable<String>(paymentMethod.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalPurchasesCompanion(')
+          ..write('id: $id, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('total: $total, ')
+          ..write('paymentStatus: $paymentStatus, ')
+          ..write('paymentMethod: $paymentMethod, ')
+          ..write('status: $status, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalExpensesTable extends LocalExpenses with TableInfo<$LocalExpensesTable, LocalExpense> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalExpensesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta('category');
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta('description');
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<String> amount = GeneratedColumn<String>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paymentMethodMeta = const VerificationMeta('paymentMethod');
+  @override
+  late final GeneratedColumn<String> paymentMethod = GeneratedColumn<String>(
+    'payment_method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtMeta = const VerificationMeta('occurredAt');
+  @override
+  late final GeneratedColumn<int> occurredAt = GeneratedColumn<int>(
+    'occurred_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('recorded'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    category,
+    description,
+    amount,
+    paymentMethod,
+    occurredAt,
+    status,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_expenses';
+  @override
+  VerificationContext validateIntegrity(Insertable<LocalExpense> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(_categoryMeta, category.isAcceptableOrUnknown(data['category']!, _categoryMeta));
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(data['description']!, _descriptionMeta),
+      );
+    }
+    if (data.containsKey('amount')) {
+      context.handle(_amountMeta, amount.isAcceptableOrUnknown(data['amount']!, _amountMeta));
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('payment_method')) {
+      context.handle(
+        _paymentMethodMeta,
+        paymentMethod.isAcceptableOrUnknown(data['payment_method']!, _paymentMethodMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_paymentMethodMeta);
+    }
+    if (data.containsKey('occurred_at')) {
+      context.handle(
+        _occurredAtMeta,
+        occurredAt.isAcceptableOrUnknown(data['occurred_at']!, _occurredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalExpense map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalExpense(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      category: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}category'])!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      amount: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}amount'])!,
+      paymentMethod: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payment_method'],
+      )!,
+      occurredAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}occurred_at'])!,
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+    );
+  }
+
+  @override
+  $LocalExpensesTable createAlias(String alias) {
+    return $LocalExpensesTable(attachedDatabase, alias);
+  }
+}
+
+class LocalExpense extends DataClass implements Insertable<LocalExpense> {
+  final String id;
+  final String category;
+  final String? description;
+  final String amount;
+  final String paymentMethod;
+  final int occurredAt;
+  final String status;
+  const LocalExpense({
+    required this.id,
+    required this.category,
+    this.description,
+    required this.amount,
+    required this.paymentMethod,
+    required this.occurredAt,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['category'] = Variable<String>(category);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['amount'] = Variable<String>(amount);
+    map['payment_method'] = Variable<String>(paymentMethod);
+    map['occurred_at'] = Variable<int>(occurredAt);
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  LocalExpensesCompanion toCompanion(bool nullToAbsent) {
+    return LocalExpensesCompanion(
+      id: Value(id),
+      category: Value(category),
+      description: description == null && nullToAbsent ? const Value.absent() : Value(description),
+      amount: Value(amount),
+      paymentMethod: Value(paymentMethod),
+      occurredAt: Value(occurredAt),
+      status: Value(status),
+    );
+  }
+
+  factory LocalExpense.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalExpense(
+      id: serializer.fromJson<String>(json['id']),
+      category: serializer.fromJson<String>(json['category']),
+      description: serializer.fromJson<String?>(json['description']),
+      amount: serializer.fromJson<String>(json['amount']),
+      paymentMethod: serializer.fromJson<String>(json['paymentMethod']),
+      occurredAt: serializer.fromJson<int>(json['occurredAt']),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'category': serializer.toJson<String>(category),
+      'description': serializer.toJson<String?>(description),
+      'amount': serializer.toJson<String>(amount),
+      'paymentMethod': serializer.toJson<String>(paymentMethod),
+      'occurredAt': serializer.toJson<int>(occurredAt),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  LocalExpense copyWith({
+    String? id,
+    String? category,
+    Value<String?> description = const Value.absent(),
+    String? amount,
+    String? paymentMethod,
+    int? occurredAt,
+    String? status,
+  }) => LocalExpense(
+    id: id ?? this.id,
+    category: category ?? this.category,
+    description: description.present ? description.value : this.description,
+    amount: amount ?? this.amount,
+    paymentMethod: paymentMethod ?? this.paymentMethod,
+    occurredAt: occurredAt ?? this.occurredAt,
+    status: status ?? this.status,
+  );
+  LocalExpense copyWithCompanion(LocalExpensesCompanion data) {
+    return LocalExpense(
+      id: data.id.present ? data.id.value : this.id,
+      category: data.category.present ? data.category.value : this.category,
+      description: data.description.present ? data.description.value : this.description,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      paymentMethod: data.paymentMethod.present ? data.paymentMethod.value : this.paymentMethod,
+      occurredAt: data.occurredAt.present ? data.occurredAt.value : this.occurredAt,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalExpense(')
+          ..write('id: $id, ')
+          ..write('category: $category, ')
+          ..write('description: $description, ')
+          ..write('amount: $amount, ')
+          ..write('paymentMethod: $paymentMethod, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, category, description, amount, paymentMethod, occurredAt, status);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalExpense &&
+          other.id == this.id &&
+          other.category == this.category &&
+          other.description == this.description &&
+          other.amount == this.amount &&
+          other.paymentMethod == this.paymentMethod &&
+          other.occurredAt == this.occurredAt &&
+          other.status == this.status);
+}
+
+class LocalExpensesCompanion extends UpdateCompanion<LocalExpense> {
+  final Value<String> id;
+  final Value<String> category;
+  final Value<String?> description;
+  final Value<String> amount;
+  final Value<String> paymentMethod;
+  final Value<int> occurredAt;
+  final Value<String> status;
+  final Value<int> rowid;
+  const LocalExpensesCompanion({
+    this.id = const Value.absent(),
+    this.category = const Value.absent(),
+    this.description = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.paymentMethod = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalExpensesCompanion.insert({
+    required String id,
+    required String category,
+    this.description = const Value.absent(),
+    required String amount,
+    required String paymentMethod,
+    required int occurredAt,
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       category = Value(category),
+       amount = Value(amount),
+       paymentMethod = Value(paymentMethod),
+       occurredAt = Value(occurredAt);
+  static Insertable<LocalExpense> custom({
+    Expression<String>? id,
+    Expression<String>? category,
+    Expression<String>? description,
+    Expression<String>? amount,
+    Expression<String>? paymentMethod,
+    Expression<int>? occurredAt,
+    Expression<String>? status,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (category != null) 'category': category,
+      if (description != null) 'description': description,
+      if (amount != null) 'amount': amount,
+      if (paymentMethod != null) 'payment_method': paymentMethod,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (status != null) 'status': status,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalExpensesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? category,
+    Value<String?>? description,
+    Value<String>? amount,
+    Value<String>? paymentMethod,
+    Value<int>? occurredAt,
+    Value<String>? status,
+    Value<int>? rowid,
+  }) {
+    return LocalExpensesCompanion(
+      id: id ?? this.id,
+      category: category ?? this.category,
+      description: description ?? this.description,
+      amount: amount ?? this.amount,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      occurredAt: occurredAt ?? this.occurredAt,
+      status: status ?? this.status,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<String>(amount.value);
+    }
+    if (paymentMethod.present) {
+      map['payment_method'] = Variable<String>(paymentMethod.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<int>(occurredAt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalExpensesCompanion(')
+          ..write('id: $id, ')
+          ..write('category: $category, ')
+          ..write('description: $description, ')
+          ..write('amount: $amount, ')
+          ..write('paymentMethod: $paymentMethod, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('status: $status, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3315,6 +5384,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalSalesTable localSales = $LocalSalesTable(this);
   late final $LocalSaleItemsTable localSaleItems = $LocalSaleItemsTable(this);
   late final $LocalPaymentsTable localPayments = $LocalPaymentsTable(this);
+  late final $LocalCustomersTable localCustomers = $LocalCustomersTable(this);
+  late final $LocalAccountPaymentsTable localAccountPayments = $LocalAccountPaymentsTable(this);
+  late final $LocalCashSessionsTable localCashSessions = $LocalCashSessionsTable(this);
+  late final $LocalPurchasesTable localPurchases = $LocalPurchasesTable(this);
+  late final $LocalExpensesTable localExpenses = $LocalExpensesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3329,6 +5403,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localSales,
     localSaleItems,
     localPayments,
+    localCustomers,
+    localAccountPayments,
+    localCashSessions,
+    localPurchases,
+    localExpenses,
   ];
 }
 
@@ -4568,6 +6647,7 @@ typedef $$LocalSalesTableCreateCompanionBuilder = LocalSalesCompanion Function({
   Value<String> status,
   Value<bool> fromThisDevice,
   Value<bool> synced,
+  Value<String?> customerId,
   Value<int> rowid,
 });
 typedef $$LocalSalesTableUpdateCompanionBuilder = LocalSalesCompanion Function({
@@ -4580,6 +6660,7 @@ typedef $$LocalSalesTableUpdateCompanionBuilder = LocalSalesCompanion Function({
   Value<String> status,
   Value<bool> fromThisDevice,
   Value<bool> synced,
+  Value<String?> customerId,
   Value<int> rowid,
 });
 
@@ -4653,6 +6734,9 @@ class $$LocalSalesTableFilterComposer extends Composer<_$AppDatabase, $LocalSale
   ColumnFilters<bool> get synced =>
       $composableBuilder(column: $table.synced, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<String> get customerId =>
+      $composableBuilder(column: $table.customerId, builder: (column) => ColumnFilters(column));
+
   Expression<bool> localSaleItemsRefs(Expression<bool> Function($$LocalSaleItemsTableFilterComposer f) f) {
     final $$LocalSaleItemsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -4724,6 +6808,9 @@ class $$LocalSalesTableOrderingComposer extends Composer<_$AppDatabase, $LocalSa
 
   ColumnOrderings<bool> get synced =>
       $composableBuilder(column: $table.synced, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get customerId =>
+      $composableBuilder(column: $table.customerId, builder: (column) => ColumnOrderings(column));
 }
 
 class $$LocalSalesTableAnnotationComposer extends Composer<_$AppDatabase, $LocalSalesTable> {
@@ -4757,6 +6844,9 @@ class $$LocalSalesTableAnnotationComposer extends Composer<_$AppDatabase, $Local
       $composableBuilder(column: $table.fromThisDevice, builder: (column) => column);
 
   GeneratedColumn<bool> get synced => $composableBuilder(column: $table.synced, builder: (column) => column);
+
+  GeneratedColumn<String> get customerId =>
+      $composableBuilder(column: $table.customerId, builder: (column) => column);
 
   Expression<T> localSaleItemsRefs<T extends Object>(
     Expression<T> Function($$LocalSaleItemsTableAnnotationComposer a) f,
@@ -4833,6 +6923,7 @@ class $$LocalSalesTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<bool> fromThisDevice = const Value.absent(),
                 Value<bool> synced = const Value.absent(),
+                Value<String?> customerId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalSalesCompanion(
                 id: id,
@@ -4844,6 +6935,7 @@ class $$LocalSalesTableTableManager
                 status: status,
                 fromThisDevice: fromThisDevice,
                 synced: synced,
+                customerId: customerId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4857,6 +6949,7 @@ class $$LocalSalesTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<bool> fromThisDevice = const Value.absent(),
                 Value<bool> synced = const Value.absent(),
+                Value<String?> customerId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalSalesCompanion.insert(
                 id: id,
@@ -4868,6 +6961,7 @@ class $$LocalSalesTableTableManager
                 status: status,
                 fromThisDevice: fromThisDevice,
                 synced: synced,
+                customerId: customerId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5539,6 +7633,1014 @@ typedef $$LocalPaymentsTableProcessedTableManager =
       LocalPayment,
       PrefetchHooks Function({bool saleId})
     >;
+typedef $$LocalCustomersTableCreateCompanionBuilder = LocalCustomersCompanion Function({
+  required String id,
+  required String name,
+  Value<String> docType,
+  Value<String?> docNumber,
+  Value<String?> phone,
+  Value<String> balance,
+  Value<bool> confirmed,
+  required int updatedAt,
+  Value<int> rowid,
+});
+typedef $$LocalCustomersTableUpdateCompanionBuilder = LocalCustomersCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> docType,
+  Value<String?> docNumber,
+  Value<String?> phone,
+  Value<String> balance,
+  Value<bool> confirmed,
+  Value<int> updatedAt,
+  Value<int> rowid,
+});
+
+class $$LocalCustomersTableFilterComposer extends Composer<_$AppDatabase, $LocalCustomersTable> {
+  $$LocalCustomersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get docType =>
+      $composableBuilder(column: $table.docType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get docNumber =>
+      $composableBuilder(column: $table.docNumber, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get balance =>
+      $composableBuilder(column: $table.balance, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get confirmed =>
+      $composableBuilder(column: $table.confirmed, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalCustomersTableOrderingComposer extends Composer<_$AppDatabase, $LocalCustomersTable> {
+  $$LocalCustomersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get docType =>
+      $composableBuilder(column: $table.docType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get docNumber =>
+      $composableBuilder(column: $table.docNumber, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get balance =>
+      $composableBuilder(column: $table.balance, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get confirmed =>
+      $composableBuilder(column: $table.confirmed, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalCustomersTableAnnotationComposer extends Composer<_$AppDatabase, $LocalCustomersTable> {
+  $$LocalCustomersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get docType =>
+      $composableBuilder(column: $table.docType, builder: (column) => column);
+
+  GeneratedColumn<String> get docNumber =>
+      $composableBuilder(column: $table.docNumber, builder: (column) => column);
+
+  GeneratedColumn<String> get phone => $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get balance =>
+      $composableBuilder(column: $table.balance, builder: (column) => column);
+
+  GeneratedColumn<bool> get confirmed =>
+      $composableBuilder(column: $table.confirmed, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$LocalCustomersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalCustomersTable,
+          LocalCustomer,
+          $$LocalCustomersTableFilterComposer,
+          $$LocalCustomersTableOrderingComposer,
+          $$LocalCustomersTableAnnotationComposer,
+          $$LocalCustomersTableCreateCompanionBuilder,
+          $$LocalCustomersTableUpdateCompanionBuilder,
+          (LocalCustomer, BaseReferences<_$AppDatabase, $LocalCustomersTable, LocalCustomer>),
+          LocalCustomer,
+          PrefetchHooks Function()
+        > {
+  $$LocalCustomersTableTableManager(_$AppDatabase db, $LocalCustomersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$LocalCustomersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$LocalCustomersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$LocalCustomersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> docType = const Value.absent(),
+                Value<String?> docNumber = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<String> balance = const Value.absent(),
+                Value<bool> confirmed = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalCustomersCompanion(
+                id: id,
+                name: name,
+                docType: docType,
+                docNumber: docNumber,
+                phone: phone,
+                balance: balance,
+                confirmed: confirmed,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String> docType = const Value.absent(),
+                Value<String?> docNumber = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<String> balance = const Value.absent(),
+                Value<bool> confirmed = const Value.absent(),
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalCustomersCompanion.insert(
+                id: id,
+                name: name,
+                docType: docType,
+                docNumber: docNumber,
+                phone: phone,
+                balance: balance,
+                confirmed: confirmed,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalCustomersTable, LocalCustomer>(table),
+                  BaseReferences<_$AppDatabase, $LocalCustomersTable, LocalCustomer>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalCustomersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalCustomersTable,
+      LocalCustomer,
+      $$LocalCustomersTableFilterComposer,
+      $$LocalCustomersTableOrderingComposer,
+      $$LocalCustomersTableAnnotationComposer,
+      $$LocalCustomersTableCreateCompanionBuilder,
+      $$LocalCustomersTableUpdateCompanionBuilder,
+      (LocalCustomer, BaseReferences<_$AppDatabase, $LocalCustomersTable, LocalCustomer>),
+      LocalCustomer,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalAccountPaymentsTableCreateCompanionBuilder = LocalAccountPaymentsCompanion Function({
+  required String id,
+  required String customerId,
+  required String method,
+  required String amount,
+  required int occurredAt,
+  Value<String> status,
+  Value<int> rowid,
+});
+typedef $$LocalAccountPaymentsTableUpdateCompanionBuilder = LocalAccountPaymentsCompanion Function({
+  Value<String> id,
+  Value<String> customerId,
+  Value<String> method,
+  Value<String> amount,
+  Value<int> occurredAt,
+  Value<String> status,
+  Value<int> rowid,
+});
+
+class $$LocalAccountPaymentsTableFilterComposer extends Composer<_$AppDatabase, $LocalAccountPaymentsTable> {
+  $$LocalAccountPaymentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get customerId =>
+      $composableBuilder(column: $table.customerId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get occurredAt =>
+      $composableBuilder(column: $table.occurredAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalAccountPaymentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalAccountPaymentsTable> {
+  $$LocalAccountPaymentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get customerId =>
+      $composableBuilder(column: $table.customerId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get occurredAt =>
+      $composableBuilder(column: $table.occurredAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalAccountPaymentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalAccountPaymentsTable> {
+  $$LocalAccountPaymentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get customerId =>
+      $composableBuilder(column: $table.customerId, builder: (column) => column);
+
+  GeneratedColumn<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<int> get occurredAt =>
+      $composableBuilder(column: $table.occurredAt, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+}
+
+class $$LocalAccountPaymentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalAccountPaymentsTable,
+          LocalAccountPayment,
+          $$LocalAccountPaymentsTableFilterComposer,
+          $$LocalAccountPaymentsTableOrderingComposer,
+          $$LocalAccountPaymentsTableAnnotationComposer,
+          $$LocalAccountPaymentsTableCreateCompanionBuilder,
+          $$LocalAccountPaymentsTableUpdateCompanionBuilder,
+          (
+            LocalAccountPayment,
+            BaseReferences<_$AppDatabase, $LocalAccountPaymentsTable, LocalAccountPayment>,
+          ),
+          LocalAccountPayment,
+          PrefetchHooks Function()
+        > {
+  $$LocalAccountPaymentsTableTableManager(_$AppDatabase db, $LocalAccountPaymentsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$LocalAccountPaymentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$LocalAccountPaymentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalAccountPaymentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> customerId = const Value.absent(),
+                Value<String> method = const Value.absent(),
+                Value<String> amount = const Value.absent(),
+                Value<int> occurredAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalAccountPaymentsCompanion(
+                id: id,
+                customerId: customerId,
+                method: method,
+                amount: amount,
+                occurredAt: occurredAt,
+                status: status,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String customerId,
+                required String method,
+                required String amount,
+                required int occurredAt,
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalAccountPaymentsCompanion.insert(
+                id: id,
+                customerId: customerId,
+                method: method,
+                amount: amount,
+                occurredAt: occurredAt,
+                status: status,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalAccountPaymentsTable, LocalAccountPayment>(table),
+                  BaseReferences<_$AppDatabase, $LocalAccountPaymentsTable, LocalAccountPayment>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalAccountPaymentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalAccountPaymentsTable,
+      LocalAccountPayment,
+      $$LocalAccountPaymentsTableFilterComposer,
+      $$LocalAccountPaymentsTableOrderingComposer,
+      $$LocalAccountPaymentsTableAnnotationComposer,
+      $$LocalAccountPaymentsTableCreateCompanionBuilder,
+      $$LocalAccountPaymentsTableUpdateCompanionBuilder,
+      (LocalAccountPayment, BaseReferences<_$AppDatabase, $LocalAccountPaymentsTable, LocalAccountPayment>),
+      LocalAccountPayment,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalCashSessionsTableCreateCompanionBuilder = LocalCashSessionsCompanion Function({
+  required String id,
+  Value<String> status,
+  required int openedAt,
+  required String openingAmount,
+  Value<int?> closedAt,
+  Value<String?> expectedCash,
+  Value<String?> countedCash,
+  Value<bool> fromThisDevice,
+  Value<int> rowid,
+});
+typedef $$LocalCashSessionsTableUpdateCompanionBuilder = LocalCashSessionsCompanion Function({
+  Value<String> id,
+  Value<String> status,
+  Value<int> openedAt,
+  Value<String> openingAmount,
+  Value<int?> closedAt,
+  Value<String?> expectedCash,
+  Value<String?> countedCash,
+  Value<bool> fromThisDevice,
+  Value<int> rowid,
+});
+
+class $$LocalCashSessionsTableFilterComposer extends Composer<_$AppDatabase, $LocalCashSessionsTable> {
+  $$LocalCashSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get openedAt =>
+      $composableBuilder(column: $table.openedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get openingAmount =>
+      $composableBuilder(column: $table.openingAmount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get closedAt =>
+      $composableBuilder(column: $table.closedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get expectedCash =>
+      $composableBuilder(column: $table.expectedCash, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get countedCash =>
+      $composableBuilder(column: $table.countedCash, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get fromThisDevice =>
+      $composableBuilder(column: $table.fromThisDevice, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalCashSessionsTableOrderingComposer extends Composer<_$AppDatabase, $LocalCashSessionsTable> {
+  $$LocalCashSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get openedAt =>
+      $composableBuilder(column: $table.openedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get openingAmount =>
+      $composableBuilder(column: $table.openingAmount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get closedAt =>
+      $composableBuilder(column: $table.closedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get expectedCash =>
+      $composableBuilder(column: $table.expectedCash, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get countedCash =>
+      $composableBuilder(column: $table.countedCash, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get fromThisDevice =>
+      $composableBuilder(column: $table.fromThisDevice, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalCashSessionsTableAnnotationComposer extends Composer<_$AppDatabase, $LocalCashSessionsTable> {
+  $$LocalCashSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get openedAt =>
+      $composableBuilder(column: $table.openedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get openingAmount =>
+      $composableBuilder(column: $table.openingAmount, builder: (column) => column);
+
+  GeneratedColumn<int> get closedAt =>
+      $composableBuilder(column: $table.closedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get expectedCash =>
+      $composableBuilder(column: $table.expectedCash, builder: (column) => column);
+
+  GeneratedColumn<String> get countedCash =>
+      $composableBuilder(column: $table.countedCash, builder: (column) => column);
+
+  GeneratedColumn<bool> get fromThisDevice =>
+      $composableBuilder(column: $table.fromThisDevice, builder: (column) => column);
+}
+
+class $$LocalCashSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalCashSessionsTable,
+          LocalCashSession,
+          $$LocalCashSessionsTableFilterComposer,
+          $$LocalCashSessionsTableOrderingComposer,
+          $$LocalCashSessionsTableAnnotationComposer,
+          $$LocalCashSessionsTableCreateCompanionBuilder,
+          $$LocalCashSessionsTableUpdateCompanionBuilder,
+          (LocalCashSession, BaseReferences<_$AppDatabase, $LocalCashSessionsTable, LocalCashSession>),
+          LocalCashSession,
+          PrefetchHooks Function()
+        > {
+  $$LocalCashSessionsTableTableManager(_$AppDatabase db, $LocalCashSessionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$LocalCashSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$LocalCashSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalCashSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> openedAt = const Value.absent(),
+                Value<String> openingAmount = const Value.absent(),
+                Value<int?> closedAt = const Value.absent(),
+                Value<String?> expectedCash = const Value.absent(),
+                Value<String?> countedCash = const Value.absent(),
+                Value<bool> fromThisDevice = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalCashSessionsCompanion(
+                id: id,
+                status: status,
+                openedAt: openedAt,
+                openingAmount: openingAmount,
+                closedAt: closedAt,
+                expectedCash: expectedCash,
+                countedCash: countedCash,
+                fromThisDevice: fromThisDevice,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String> status = const Value.absent(),
+                required int openedAt,
+                required String openingAmount,
+                Value<int?> closedAt = const Value.absent(),
+                Value<String?> expectedCash = const Value.absent(),
+                Value<String?> countedCash = const Value.absent(),
+                Value<bool> fromThisDevice = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalCashSessionsCompanion.insert(
+                id: id,
+                status: status,
+                openedAt: openedAt,
+                openingAmount: openingAmount,
+                closedAt: closedAt,
+                expectedCash: expectedCash,
+                countedCash: countedCash,
+                fromThisDevice: fromThisDevice,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalCashSessionsTable, LocalCashSession>(table),
+                  BaseReferences<_$AppDatabase, $LocalCashSessionsTable, LocalCashSession>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalCashSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalCashSessionsTable,
+      LocalCashSession,
+      $$LocalCashSessionsTableFilterComposer,
+      $$LocalCashSessionsTableOrderingComposer,
+      $$LocalCashSessionsTableAnnotationComposer,
+      $$LocalCashSessionsTableCreateCompanionBuilder,
+      $$LocalCashSessionsTableUpdateCompanionBuilder,
+      (LocalCashSession, BaseReferences<_$AppDatabase, $LocalCashSessionsTable, LocalCashSession>),
+      LocalCashSession,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalPurchasesTableCreateCompanionBuilder = LocalPurchasesCompanion Function({
+  required String id,
+  required int occurredAt,
+  required String total,
+  required String paymentStatus,
+  Value<String?> paymentMethod,
+  Value<String> status,
+  Value<int> rowid,
+});
+typedef $$LocalPurchasesTableUpdateCompanionBuilder = LocalPurchasesCompanion Function({
+  Value<String> id,
+  Value<int> occurredAt,
+  Value<String> total,
+  Value<String> paymentStatus,
+  Value<String?> paymentMethod,
+  Value<String> status,
+  Value<int> rowid,
+});
+
+class $$LocalPurchasesTableFilterComposer extends Composer<_$AppDatabase, $LocalPurchasesTable> {
+  $$LocalPurchasesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get occurredAt =>
+      $composableBuilder(column: $table.occurredAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get total =>
+      $composableBuilder(column: $table.total, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get paymentStatus =>
+      $composableBuilder(column: $table.paymentStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get paymentMethod =>
+      $composableBuilder(column: $table.paymentMethod, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalPurchasesTableOrderingComposer extends Composer<_$AppDatabase, $LocalPurchasesTable> {
+  $$LocalPurchasesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get occurredAt =>
+      $composableBuilder(column: $table.occurredAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get total =>
+      $composableBuilder(column: $table.total, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get paymentStatus =>
+      $composableBuilder(column: $table.paymentStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get paymentMethod =>
+      $composableBuilder(column: $table.paymentMethod, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalPurchasesTableAnnotationComposer extends Composer<_$AppDatabase, $LocalPurchasesTable> {
+  $$LocalPurchasesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get occurredAt =>
+      $composableBuilder(column: $table.occurredAt, builder: (column) => column);
+
+  GeneratedColumn<String> get total => $composableBuilder(column: $table.total, builder: (column) => column);
+
+  GeneratedColumn<String> get paymentStatus =>
+      $composableBuilder(column: $table.paymentStatus, builder: (column) => column);
+
+  GeneratedColumn<String> get paymentMethod =>
+      $composableBuilder(column: $table.paymentMethod, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+}
+
+class $$LocalPurchasesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalPurchasesTable,
+          LocalPurchase,
+          $$LocalPurchasesTableFilterComposer,
+          $$LocalPurchasesTableOrderingComposer,
+          $$LocalPurchasesTableAnnotationComposer,
+          $$LocalPurchasesTableCreateCompanionBuilder,
+          $$LocalPurchasesTableUpdateCompanionBuilder,
+          (LocalPurchase, BaseReferences<_$AppDatabase, $LocalPurchasesTable, LocalPurchase>),
+          LocalPurchase,
+          PrefetchHooks Function()
+        > {
+  $$LocalPurchasesTableTableManager(_$AppDatabase db, $LocalPurchasesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$LocalPurchasesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$LocalPurchasesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$LocalPurchasesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> occurredAt = const Value.absent(),
+                Value<String> total = const Value.absent(),
+                Value<String> paymentStatus = const Value.absent(),
+                Value<String?> paymentMethod = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalPurchasesCompanion(
+                id: id,
+                occurredAt: occurredAt,
+                total: total,
+                paymentStatus: paymentStatus,
+                paymentMethod: paymentMethod,
+                status: status,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int occurredAt,
+                required String total,
+                required String paymentStatus,
+                Value<String?> paymentMethod = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalPurchasesCompanion.insert(
+                id: id,
+                occurredAt: occurredAt,
+                total: total,
+                paymentStatus: paymentStatus,
+                paymentMethod: paymentMethod,
+                status: status,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalPurchasesTable, LocalPurchase>(table),
+                  BaseReferences<_$AppDatabase, $LocalPurchasesTable, LocalPurchase>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalPurchasesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalPurchasesTable,
+      LocalPurchase,
+      $$LocalPurchasesTableFilterComposer,
+      $$LocalPurchasesTableOrderingComposer,
+      $$LocalPurchasesTableAnnotationComposer,
+      $$LocalPurchasesTableCreateCompanionBuilder,
+      $$LocalPurchasesTableUpdateCompanionBuilder,
+      (LocalPurchase, BaseReferences<_$AppDatabase, $LocalPurchasesTable, LocalPurchase>),
+      LocalPurchase,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalExpensesTableCreateCompanionBuilder = LocalExpensesCompanion Function({
+  required String id,
+  required String category,
+  Value<String?> description,
+  required String amount,
+  required String paymentMethod,
+  required int occurredAt,
+  Value<String> status,
+  Value<int> rowid,
+});
+typedef $$LocalExpensesTableUpdateCompanionBuilder = LocalExpensesCompanion Function({
+  Value<String> id,
+  Value<String> category,
+  Value<String?> description,
+  Value<String> amount,
+  Value<String> paymentMethod,
+  Value<int> occurredAt,
+  Value<String> status,
+  Value<int> rowid,
+});
+
+class $$LocalExpensesTableFilterComposer extends Composer<_$AppDatabase, $LocalExpensesTable> {
+  $$LocalExpensesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get paymentMethod =>
+      $composableBuilder(column: $table.paymentMethod, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get occurredAt =>
+      $composableBuilder(column: $table.occurredAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalExpensesTableOrderingComposer extends Composer<_$AppDatabase, $LocalExpensesTable> {
+  $$LocalExpensesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get paymentMethod =>
+      $composableBuilder(column: $table.paymentMethod, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get occurredAt =>
+      $composableBuilder(column: $table.occurredAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalExpensesTableAnnotationComposer extends Composer<_$AppDatabase, $LocalExpensesTable> {
+  $$LocalExpensesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => column);
+
+  GeneratedColumn<String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get paymentMethod =>
+      $composableBuilder(column: $table.paymentMethod, builder: (column) => column);
+
+  GeneratedColumn<int> get occurredAt =>
+      $composableBuilder(column: $table.occurredAt, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+}
+
+class $$LocalExpensesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalExpensesTable,
+          LocalExpense,
+          $$LocalExpensesTableFilterComposer,
+          $$LocalExpensesTableOrderingComposer,
+          $$LocalExpensesTableAnnotationComposer,
+          $$LocalExpensesTableCreateCompanionBuilder,
+          $$LocalExpensesTableUpdateCompanionBuilder,
+          (LocalExpense, BaseReferences<_$AppDatabase, $LocalExpensesTable, LocalExpense>),
+          LocalExpense,
+          PrefetchHooks Function()
+        > {
+  $$LocalExpensesTableTableManager(_$AppDatabase db, $LocalExpensesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$LocalExpensesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$LocalExpensesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$LocalExpensesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String> amount = const Value.absent(),
+                Value<String> paymentMethod = const Value.absent(),
+                Value<int> occurredAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalExpensesCompanion(
+                id: id,
+                category: category,
+                description: description,
+                amount: amount,
+                paymentMethod: paymentMethod,
+                occurredAt: occurredAt,
+                status: status,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String category,
+                Value<String?> description = const Value.absent(),
+                required String amount,
+                required String paymentMethod,
+                required int occurredAt,
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalExpensesCompanion.insert(
+                id: id,
+                category: category,
+                description: description,
+                amount: amount,
+                paymentMethod: paymentMethod,
+                occurredAt: occurredAt,
+                status: status,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalExpensesTable, LocalExpense>(table),
+                  BaseReferences<_$AppDatabase, $LocalExpensesTable, LocalExpense>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalExpensesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalExpensesTable,
+      LocalExpense,
+      $$LocalExpensesTableFilterComposer,
+      $$LocalExpensesTableOrderingComposer,
+      $$LocalExpensesTableAnnotationComposer,
+      $$LocalExpensesTableCreateCompanionBuilder,
+      $$LocalExpensesTableUpdateCompanionBuilder,
+      (LocalExpense, BaseReferences<_$AppDatabase, $LocalExpensesTable, LocalExpense>),
+      LocalExpense,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5557,4 +8659,14 @@ class $AppDatabaseManager {
       $$LocalSaleItemsTableTableManager(_db, _db.localSaleItems);
   $$LocalPaymentsTableTableManager get localPayments =>
       $$LocalPaymentsTableTableManager(_db, _db.localPayments);
+  $$LocalCustomersTableTableManager get localCustomers =>
+      $$LocalCustomersTableTableManager(_db, _db.localCustomers);
+  $$LocalAccountPaymentsTableTableManager get localAccountPayments =>
+      $$LocalAccountPaymentsTableTableManager(_db, _db.localAccountPayments);
+  $$LocalCashSessionsTableTableManager get localCashSessions =>
+      $$LocalCashSessionsTableTableManager(_db, _db.localCashSessions);
+  $$LocalPurchasesTableTableManager get localPurchases =>
+      $$LocalPurchasesTableTableManager(_db, _db.localPurchases);
+  $$LocalExpensesTableTableManager get localExpenses =>
+      $$LocalExpensesTableTableManager(_db, _db.localExpenses);
 }

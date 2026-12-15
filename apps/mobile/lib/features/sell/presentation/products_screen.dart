@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/money.dart';
+import '../../operations/presentation/operations_screens.dart';
 import '../application/sell_providers.dart';
 
 Future<void> showAddProductSheet(BuildContext context) => showModalBottomSheet<void>(
@@ -37,6 +38,16 @@ class ProductsScreen extends ConsumerWidget {
               itemBuilder: (_, i) {
                 final p = products[i];
                 return ListTile(
+                  key: Key('stock_${p.name}'),
+                  onTap: canEdit && p.tracksStock
+                      ? () => showModalBottomSheet<void>(
+                          context: context,
+                          isScrollControlled: true,
+                          showDragHandle: true,
+                          builder: (_) =>
+                              StockActionsSheet(variantId: p.variantId, name: p.name, stock: p.stock),
+                        )
+                      : null,
                   leading: Icon(p.isFavorite ? Icons.star : Icons.inventory_2_outlined),
                   title: Text(p.name),
                   subtitle: Text(

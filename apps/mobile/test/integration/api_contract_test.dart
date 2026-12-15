@@ -15,6 +15,7 @@ import 'package:minegocio/data/api/models.dart';
 import 'package:minegocio/data/auth/secret_store.dart';
 import 'package:minegocio/data/catalog_repository.dart';
 import 'package:minegocio/data/db/database.dart';
+import 'package:minegocio/data/operations_repository.dart';
 import 'package:minegocio/data/sales_repository.dart';
 import 'package:minegocio/data/sync/sync_engine.dart';
 
@@ -205,6 +206,140 @@ void main() {
 
     await ownerDb.close();
     await cashierDb.close();
+  }, skip: skip);
+
+  test('2.3 con la API real: compra, caja, fiado, abono, gasto, conteo y anulación con PIN', () async {
+    Decimal d(String v) => Decimal.parse(v);
+    Future<String> access(MemorySecretStore s) async => (await s.read(SecretKeys.accessToken))!;
+
+    // --- Dueña ---
+    final ownerStore = MemorySecretStore();
+    final ownerApi = HttpAuthApi(baseUrl: base!, store: ownerStore);
+    final ownerDevice = DeviceInfo(installId: await installIdOf(ownerStore));
+    final ownerPhone = randomPhone();
+    await ownerApi.requestOtp(ownerPhone);
+    await ownerApi.verify(ownerPhone, await devCode(ownerPhone), ownerDevice);
+    final biz = await ownerApi.createBusiness(
+      id: newId(),
+      name: 'Bodega 2.3',
+      businessType: 'bodega',
+      device: ownerDevice,
+    );
+    await ownerApi.setServerPin('2580');
+    final db = AppDatabase(NativeDatabase.memory());
+    await db.setState('device_code', '${biz.deviceCode}');
+    await db.setState('device_id', biz.deviceId!);
+    final engine = SyncEngine(db: db, gateway: HttpSyncGateway(ownerApi));
+    final catalog = CatalogRepository(db);
+    final customers = CustomerRepository(db);
+    final cashRepo = CashRepository(db);
+    final stockRepo = StockRepository(db);
+
+    final arroz = await catalog.createProduct(name: 'Arroz', price: '15.00', initialStock: '10');
+    await stockRepo.receivePurchase([
+      PurchaseLine(variantId: arroz.variantId, quantity: '12', lineTotal: '120.00'),
+    ]); // antes de abrir caja: no cuenta en el cuadre
+    await cashRepo.openCash('50');
+    final rosa = await customers.createCustomer(name: 'Sra. Rosa', docNumber: '12345678');
+    final fiado = await SalesRepository(db).completeSale(
+      [
+        CartLine(
+          variantId: arroz.variantId,
+          description: 'Arroz',
+          quantity: d('3'),
+          unitPrice: arroz.price,
+          tracksStock: true,
+        ),
+      ],
+      [PaymentInput(method: 'cash', amount: d('5.00'))],
+      customerId: rosa.id,
+    );
+    expect(fiado.owed, d('40.00'));
+    var report = await engine.syncNow();
+    expect(report.ok, isTrue, reason: '$report');
+    expect(report.rejected, 0, reason: '${await db.rejectedOps()}');
+    expect(report.accepted, 5);
+    expect((await catalog.products()).single.stock, d('19'), reason: '10 + 12 − 3, consolidado');
+    expect((await customers.debtors()).single.balance, '40.00', reason: 'saldo del servidor');
+
+    await customers.recordPayment(customerId: rosa.id, amount: '15');
+    await cashRepo.recordExpense(category: 'transport', amount: '3.50');
+    final local = await cashRepo.closeCash('66.00');
+    expect(local.expected, d('66.50'), reason: '50 + 5 + 15 − 3.50');
+    report = await engine.syncNow();
+    expect(report.rejected, 0, reason: '${await db.rejectedOps()}');
+    expect((await customers.debtors()).single.balance, '25.00');
+    final closed = (await cashRepo.lastClosed())!;
+    expect(closed.expectedCash, '66.50', reason: 'el servidor calcula lo mismo que el celular');
+    expect(closed.countedCash, '66.00');
+
+    await stockRepo.count(arroz.variantId, '18');
+    report = await engine.syncNow();
+    expect(report.rejected, 0, reason: '${await db.rejectedOps()}');
+    expect((await catalog.products()).single.stock, d('18'));
+
+    // --- Vendedora: vende y anula con el PIN de la dueña ---
+    final invite = await http.post(
+      Uri.parse('$base/v1/members/invitations'),
+      headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ${await access(ownerStore)}'},
+      body: jsonEncode({'role_code': 'cashier'}),
+    );
+    final code = (jsonDecode(invite.body) as Map<String, dynamic>)['code'] as String;
+    final cStore = MemorySecretStore();
+    final cApi = HttpAuthApi(baseUrl: base, store: cStore);
+    final cDevice = DeviceInfo(installId: await installIdOf(cStore));
+    final cPhone = randomPhone();
+    await cApi.requestOtp(cPhone);
+    await cApi.verify(cPhone, await devCode(cPhone), cDevice);
+    await http.post(
+      Uri.parse('$base/v1/invitations/accept'),
+      headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ${await access(cStore)}'},
+      body: jsonEncode({'code': code}),
+    );
+    final cSession = await cApi.switchBusiness(biz.businessId, cDevice);
+    final cdb = AppDatabase(NativeDatabase.memory());
+    await cdb.setState('device_code', '${cSession.deviceCode}');
+    await cdb.setState('device_id', cSession.deviceId!);
+    final cEngine = SyncEngine(db: cdb, gateway: HttpSyncGateway(cApi));
+    expect((await cEngine.syncNow()).ok, isTrue);
+    expect((await CustomerRepository(cdb).debtors()).single.balance, '25.00', reason: 've la deuda');
+
+    final cSales = SalesRepository(cdb);
+    final seen = (await CatalogRepository(cdb).products()).single;
+    final sale = await cSales.completeSale(
+      [
+        CartLine(
+          variantId: seen.variantId,
+          description: 'Arroz',
+          quantity: d('2'),
+          unitPrice: seen.price,
+          tracksStock: true,
+        ),
+      ],
+      [PaymentInput(method: 'cash', amount: d('30.00'))],
+    );
+    expect((await cEngine.syncNow()).accepted, 1);
+    expect((await CatalogRepository(cdb).products()).single.stock, d('16'));
+
+    await cSales.voidSale(sale.saleId, reason: 'se equivocó de producto', authorizerPin: '1357');
+    report = await cEngine.syncNow();
+    expect(report.rejected, 1);
+    final rejected = (await cdb.rejectedOps()).single;
+    expect(rejected.lastError, contains('sale.void_pin_invalid'));
+    expect((await cSales.todaySales()).single.status, SaleStatus.completed, reason: 'se revierte');
+
+    await cSales.voidSale(sale.saleId, reason: 'se equivocó de producto', authorizerPin: '2580');
+    report = await cEngine.syncNow();
+    expect(report.accepted, 1, reason: '$report');
+    expect(
+      (await cSales.todaySales()).single.status,
+      SaleStatus.voided,
+      reason: 'confirmado por el servidor',
+    );
+    expect((await CatalogRepository(cdb).products()).single.stock, d('18'), reason: 'stock devuelto');
+
+    await db.close();
+    await cdb.close();
   }, skip: skip);
 
   test('la vendedora se une con un código de invitación', () async {

@@ -51,17 +51,49 @@ class PaymentInput {
 }
 
 class SaleResult {
-  const SaleResult({
+  SaleResult({
     required this.saleId,
     required this.localNumber,
     required this.total,
     required this.change,
-  });
+    Decimal? owed,
+  }) : owed = owed ?? Decimal.zero;
 
   final String saleId;
   final String localNumber;
   final Decimal total;
   final Decimal change;
+  final Decimal owed; // lo que quedó fiado
+}
+
+abstract final class SaleStatus {
+  static const completed = 'completed';
+  static const voidPending = 'void_pending';
+  static const voided = 'voided';
+}
+
+/// Stock local inmediato (delta con signo). Puede quedar negativo (ADR-008); el servidor manda el
+/// valor consolidado al sincronizar.
+Future<void> addLocalStock(AppDatabase db, String variantId, Decimal delta) async {
+  final row = await (db.select(db.localStock)..where((s) => s.variantId.equals(variantId))).getSingleOrNull();
+  final current = row == null ? Decimal.zero : Decimal.parse(row.quantity);
+  await db
+      .into(db.localStock)
+      .insertOnConflictUpdate(
+        LocalStockCompanion.insert(
+          variantId: variantId,
+          quantity: (current + delta).toString(),
+          updatedAt: DateTime.now().toUtc().millisecondsSinceEpoch,
+        ),
+      );
+}
+
+/// Suma (o resta, con delta negativo) a lo que debe un cliente, en este celular.
+Future<void> addCustomerBalance(AppDatabase db, String customerId, Decimal delta) async {
+  final c = await (db.select(db.localCustomers)..where((c) => c.id.equals(customerId))).getSingle();
+  await (db.update(db.localCustomers)..where((c) => c.id.equals(customerId))).write(
+    LocalCustomersCompanion(balance: Value(formatMoney(Decimal.parse(c.balance) + delta))),
+  );
 }
 
 class SaleException implements Exception {
@@ -79,7 +111,12 @@ class SalesRepository {
   /// Completa una venta (US-G-01). Funciona sin conexión: escribe venta, líneas, cobros y stock
   /// local y encola `sale.complete` en UNA transacción. El contenido coincide con el contrato del
   /// servidor (API_CONTRACTS §5.1), que recalcula y exige los mismos importes (ADR-003).
-  Future<SaleResult> completeSale(List<CartLine> lines, List<PaymentInput> payments, {DateTime? at}) async {
+  Future<SaleResult> completeSale(
+    List<CartLine> lines,
+    List<PaymentInput> payments, {
+    String? customerId,
+    DateTime? at,
+  }) async {
     if (lines.isEmpty) throw SaleException('Agrega al menos un producto.');
     final deviceCode = int.tryParse(await db.getState('device_code') ?? '');
     if (deviceCode == null) throw SaleException('Este celular aún no está registrado en el negocio.');
@@ -87,12 +124,24 @@ class SalesRepository {
     final amounts = [for (final l in lines) l.amounts];
     final head = sumLines(amounts);
     final paid = payments.fold(Decimal.zero, (a, p) => a + p.amount);
-    if (paid != head.total) {
-      // MVP 2.2: venta al contado. El fiado (con cliente) llega en el incremento 2.3.
+    if (paid > head.total) {
       throw SaleException(
-        'El cobro (S/ ${formatMoney(paid)}) debe ser igual al total (S/ ${formatMoney(head.total)}).',
+        'El cobro (S/ ${formatMoney(paid)}) no puede ser mayor que el total (S/ ${formatMoney(head.total)}).',
       );
     }
+    if (paid < head.total && customerId == null) {
+      // Lo que no se cobra queda como deuda de un cliente con nombre (fiado, US-I-01).
+      throw SaleException(
+        'El cobro (S/ ${formatMoney(paid)}) debe ser igual al total (S/ ${formatMoney(head.total)}), '
+        'o elige "Fiado" y el cliente.',
+      );
+    }
+    if (customerId != null &&
+        await (db.select(db.localCustomers)..where((c) => c.id.equals(customerId))).getSingleOrNull() ==
+            null) {
+      throw SaleException('Ese cliente no está en este celular.');
+    }
+    final owed = head.total - paid;
     for (final p in payments) {
       if (!paymentMethods.contains(p.method)) throw SaleException('Método de pago desconocido.');
       if (p.tendered != null && (p.method != 'cash' || p.tendered! < p.amount)) {
@@ -113,6 +162,7 @@ class SalesRepository {
         'id': saleId,
         'local_number': localNumber,
         'mode': 'quick',
+        'customer_id': ?customerId,
         'items': [
           for (final (i, l) in lines.indexed)
             {
@@ -164,8 +214,10 @@ class SalesRepository {
                   subtotal: formatMoney(head.subtotal),
                   taxTotal: formatMoney(head.tax),
                   total: formatMoney(head.total),
+                  customerId: Value(customerId),
                 ),
               );
+          if (customerId != null && owed > Decimal.zero) await addCustomerBalance(db, customerId, owed);
           for (final (i, l) in lines.indexed) {
             await db
                 .into(db.localSaleItems)
@@ -181,7 +233,7 @@ class SalesRepository {
                     lineTotal: formatMoney(amounts[i].total),
                   ),
                 );
-            if (l.tracksStock) await _decrementStock(l.variantId, l.quantity);
+            if (l.tracksStock) await addLocalStock(db, l.variantId, -l.quantity);
           }
           for (final (i, p) in payments.indexed) {
             await db
@@ -201,24 +253,56 @@ class SalesRepository {
       );
     });
     final change = payments.fold(Decimal.zero, (a, p) => a + p.change);
-    return SaleResult(saleId: saleId, localNumber: localNumber, total: head.total, change: change);
+    return SaleResult(
+      saleId: saleId,
+      localNumber: localNumber,
+      total: head.total,
+      change: change,
+      owed: owed,
+    );
   }
 
-  /// Stock local inmediato. Puede quedar negativo (ADR-008); el servidor manda el valor consolidado.
-  Future<void> _decrementStock(String variantId, Decimal quantity) async {
-    final row = await (db.select(
-      db.localStock,
-    )..where((s) => s.variantId.equals(variantId))).getSingleOrNull();
-    final current = row == null ? Decimal.zero : Decimal.parse(row.quantity);
-    await db
-        .into(db.localStock)
-        .insertOnConflictUpdate(
-          LocalStockCompanion.insert(
-            variantId: variantId,
-            quantity: (current - quantity).toString(),
-            updatedAt: DateTime.now().toUtc().millisecondsSinceEpoch,
-          ),
-        );
+  /// Anula una venta (US-G-04). Queda "anulación pendiente" hasta que el servidor la confirme:
+  /// la autorización (permiso o PIN de quien autoriza) se verifica allá, nunca solo en el celular.
+  /// El stock y el saldo del cliente se corrigen con lo que devuelve el servidor al sincronizar;
+  /// si el servidor la rechaza, la venta vuelve a "completada" ([revertVoid]).
+  Future<void> voidSale(String saleId, {required String reason, String? authorizerPin}) async {
+    final sale = await (db.select(db.localSales)..where((s) => s.id.equals(saleId))).getSingleOrNull();
+    if (sale == null) throw SaleException('No encontramos esa venta.');
+    if (sale.status != 'completed') throw SaleException('Esa venta ya fue anulada.');
+    final why = reason.trim();
+    if (why.length < 3) throw SaleException('Escribe el motivo de la anulación.');
+    if (authorizerPin != null && !RegExp(r'^[0-9]{4,6}$').hasMatch(authorizerPin)) {
+      throw SaleException('El PIN tiene de 4 a 6 números.');
+    }
+    await db.writeWithOp(
+      opType: 'sale.void',
+      entityType: 'sale',
+      entityId: saleId,
+      payload: {
+        'id': saleId,
+        'reason': why,
+        if (authorizerPin != null) 'authorization': {'pin': authorizerPin},
+      },
+      write: () => (db.update(db.localSales)..where((s) => s.id.equals(saleId))).write(
+        const LocalSalesCompanion(status: Value(SaleStatus.voidPending)),
+      ),
+    );
+  }
+
+  /// El servidor rechazó la anulación (PIN incorrecto, sin permiso…): la venta sigue vigente.
+  Future<void> revertVoid(String saleId) =>
+      (db.update(db.localSales)..where((s) => s.id.equals(saleId) & s.status.equals(SaleStatus.voidPending)))
+          .write(const LocalSalesCompanion(status: Value(SaleStatus.completed)));
+
+  /// Ventas del día, las más recientes primero (incluye anuladas, para que se vea qué pasó).
+  Future<List<LocalSale>> todaySales({DateTime? now}) {
+    final today = now ?? DateTime.now();
+    final start = DateTime(today.year, today.month, today.day).toUtc().millisecondsSinceEpoch;
+    return (db.select(db.localSales)
+          ..where((s) => s.occurredAt.isBiggerOrEqualValue(start))
+          ..orderBy([(s) => OrderingTerm.desc(s.occurredAt)]))
+        .get();
   }
 
   /// Ventas registradas hoy en este negocio (hora local del celular).
@@ -238,7 +322,11 @@ class SalesRepository {
     final existing = await (db.select(db.localSales)..where((s) => s.id.equals(id))).getSingleOrNull();
     if (existing != null) {
       await (db.update(db.localSales)..where((s) => s.id.equals(id))).write(
-        LocalSalesCompanion(synced: const Value(true), status: Value(data['status'] as String)),
+        LocalSalesCompanion(
+          synced: const Value(true),
+          status: Value(data['status'] as String),
+          customerId: Value(data['customer_id'] as String?),
+        ),
       );
       return;
     }
@@ -256,6 +344,7 @@ class SalesRepository {
               status: Value(data['status'] as String),
               fromThisDevice: Value(fromThisDevice),
               synced: const Value(true),
+              customerId: Value(data['customer_id'] as String?),
             ),
           );
       for (final i in (data['items'] as List<dynamic>).cast<Map<String, dynamic>>()) {

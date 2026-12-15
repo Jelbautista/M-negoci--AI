@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/money.dart';
 import '../../../data/sales_repository.dart';
+import '../../operations/presentation/credit_panel.dart';
 import '../application/sell_providers.dart';
 
 /// Cobro en una sola pantalla (FIRST_SALE_FLOW §4). Devuelve el resultado de la venta o `null`.
@@ -18,6 +19,7 @@ class PaymentSheet extends ConsumerStatefulWidget {
 class _PaymentSheetState extends ConsumerState<PaymentSheet> {
   Decimal? _tendered;
   String? _walletMethod; // yape / plin
+  bool _credit = false; // fiado
   final _reference = TextEditingController();
   final _other = TextEditingController();
   bool _busy = false;
@@ -30,13 +32,13 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
     super.dispose();
   }
 
-  Future<void> _pay(List<PaymentInput> payments) async {
+  Future<void> _pay(List<PaymentInput> payments, {String? customerId}) async {
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final result = await ref.read(checkoutProvider).pay(payments);
+      final result = await ref.read(checkoutProvider).pay(payments, customerId: customerId);
       if (mounted) Navigator.of(context).pop(result);
     } on SaleException catch (e) {
       setState(() {
@@ -66,7 +68,19 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
-            if (_walletMethod == null) ...[
+            if (_credit) ...[
+              CreditPanel(
+                total: total,
+                busy: _busy,
+                onConfirm: (customerId, upfront) => _pay([
+                  if (upfront > Decimal.zero) PaymentInput(method: 'cash', amount: upfront),
+                ], customerId: customerId),
+              ),
+              TextButton(
+                onPressed: () => setState(() => _credit = false),
+                child: const Text('Otro medio de pago'),
+              ),
+            ] else if (_walletMethod == null) ...[
               FilledButton.icon(
                 key: const Key('pay_exact'),
                 onPressed: _busy ? null : () => _pay([PaymentInput(method: 'cash', amount: total)]),
@@ -136,6 +150,13 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
                     if (method == 'yape') const SizedBox(width: 12),
                   ],
                 ],
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                key: const Key('pay_credit'),
+                onPressed: _busy ? null : () => setState(() => _credit = true),
+                icon: const Icon(Icons.menu_book),
+                label: const Text('Fiado (me paga después)'),
               ),
             ] else ...[
               Text(

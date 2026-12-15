@@ -7,7 +7,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 /// Un celular con la app de la Fase 1 (esquema v1) actualiza a v2 sin perder su cola ni su estado.
 void main() {
-  test('migración v1 -> v2 conserva cola y estado y crea las tablas nuevas', () async {
+  test('migración v1 -> v3 conserva cola y estado y crea las tablas nuevas', () async {
     final dir = await Directory.systemTemp.createTemp('minegocio_mig_');
     final file = File('${dir.path}/db.sqlite');
     try {
@@ -39,7 +39,7 @@ void main() {
       await db.close();
 
       final raw = sqlite3.open(file.path);
-      expect(raw.select('PRAGMA user_version').single.values.single, 2);
+      expect(raw.select('PRAGMA user_version').single.values.single, 3);
       raw.close();
     } finally {
       await dir.delete(recursive: true);
